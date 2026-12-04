@@ -247,6 +247,9 @@ public class MainActivity extends Activity {
         // ---- connectivity: open the Wi-Fi panel to connect, and report online status ----
         @JavascriptInterface public void wifiPanel(){ runOnUiThread(new Runnable(){ public void run(){ doWifiPanel(); }}); }
         @JavascriptInterface public void netStatus(){ runOnUiThread(new Runnable(){ public void run(){ emitNet(); }}); }
+        // ---- escape to Android (notification shade / settings / USB mode) so the kiosk never traps you ----
+        @JavascriptInterface public void notifShade(){ runOnUiThread(new Runnable(){ public void run(){ doShade(); }}); }
+        @JavascriptInterface public void settings(final String which){ runOnUiThread(new Runnable(){ public void run(){ doSettings(which); }}); }
         // ---- USB-serial (talk to attached modules: CC1101, PN532, generic UART) ----
         @JavascriptInterface public void serialList(){ runOnUiThread(new Runnable(){ public void run(){ emitSerialList(); }}); }
         @JavascriptInterface public void serialOpen(final int vid, final int pid, final int baud){
@@ -679,6 +682,36 @@ public class MainActivity extends Activity {
             }
         } catch (Exception e) {}
         js("window.FXNET&&FXNET(" + online + ",'" + esc(how) + "')");
+    }
+
+    /** Pull down the Android notification shade (to switch USB mode, etc.) — EXPAND_STATUS_BAR. */
+    private void doShade() {
+        try {
+            Object sb = getSystemService("statusbar");
+            Class<?> c = Class.forName("android.app.StatusBarManager");
+            java.lang.reflect.Method m;
+            try { m = c.getMethod("expandNotificationsPanel"); } catch (NoSuchMethodException e) { m = c.getMethod("expand"); }
+            m.invoke(sb);
+        } catch (Exception e) {
+            // fall back to opening Settings so the user can still reach USB options
+            doSettings("usb");
+        }
+    }
+
+    /** Open an Android settings screen: "usb" (default-USB config lives in Developer options), "dev", or main. */
+    private void doSettings(String which) {
+        Intent it;
+        try {
+            if ("dev".equals(which) || "usb".equals(which)) {
+                it = new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            } else {
+                it = new Intent(Settings.ACTION_SETTINGS);
+            }
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(it);
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e2) {}
+        }
     }
 
     private void startWifi() {

@@ -423,6 +423,11 @@ V.shield={
         '<div class="kv"><span>Status</span><span style="color:'+(on?'var(--accent)':'var(--dim)')+'">'+esc(S.onlineHow||(on?"online":"not connected"))+'</span></div>'+
         '<div class="row" data-tg="__wifi"><span class="ri">≋</span><div class="rt"><div class="t1">Connect / manage Wi-Fi</div><div class="t2">opens the Android Wi-Fi panel</div></div><span class="pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span></div>'+
         '<div class="row" data-tg="__netref"><span class="ri">⟳</span><div class="rt"><div class="t1">Refresh status</div></div></div></div>'+
+      '<div class="card"><h3>ANDROID ACCESS</h3>'+
+        '<div class="row" data-tg="__shade"><span class="ri">▾</span><div class="rt"><div class="t1">Notification shade</div><div class="t2">switch USB mode, see alerts</div></div></div>'+
+        '<div class="row" data-tg="__usbset"><span class="ri">⊐</span><div class="rt"><div class="t1">USB / Developer settings</div><div class="t2">set Default USB = File Transfer</div></div></div>'+
+        '<div class="row" data-tg="__android"><span class="ri">⚙</span><div class="rt"><div class="t1">Android settings</div></div></div>'+
+        '<div class="hint">FLIPPER X is your home screen — these drop you into Android when you need it, so you’re never locked in.</div></div>'+
       '<div class="card"><h3>SENSORS &amp; TRACKING</h3>'+
         tog("Microphone",se.mic)+tog("Camera",se.cam)+tog("GPS / Location",r.gps,true)+tog("Bluetooth",r.bt)+'</div>'+
       '<div class="card"><h3>HARDENING</h3>'+
@@ -434,6 +439,9 @@ V.shield={
   mounted:function(){ try{ FXNATIVE.netStatus(); }catch(e){} },
   click:function(t){var r=t.closest("[data-tg]");if(!r)return;var l=r.dataset.tg;
     if(l==="__wifi"){ try{ FXNATIVE.wifiPanel(); }catch(e){} setTimeout(function(){ try{FXNATIVE.netStatus();}catch(e){} },1500); return; }
+    if(l==="__shade"){ try{ FXNATIVE.notifShade(); }catch(e){} return; }
+    if(l==="__usbset"){ try{ FXNATIVE.settings("usb"); }catch(e){} return; }
+    if(l==="__android"){ try{ FXNATIVE.settings("main"); }catch(e){} return; }
     if(l==="__netref"){ try{ FXNATIVE.netStatus(); }catch(e){} return; }
     var map={"Bluetooth":["radios","bt"],"GPS / Location":["radios","gps"],
       "Microphone":["sensors","mic"],"Camera":["sensors","cam"]};
@@ -1433,7 +1441,7 @@ V.settings={
 function head(t,ic,tag){return '<div class="vhead"><span class="ico">'+ic+'</span><div>'+
   '<div class="tag">'+tag+'</div><h1>'+t+'</h1></div></div>';}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-var BUILD="2026.12.04·b22", BOOTED=Date.now();
+var BUILD="2026.12.04·b23", BOOTED=Date.now();
 S.pylog=[{t:"FLIPPER X python console — fx.* API ready",c:"sys"}];
 
 function pyEval(src){
