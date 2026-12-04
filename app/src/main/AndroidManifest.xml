@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No INTERNET permission: FLIPPER X runs fully offline, nothing leaves the device. -->
+    <!-- INTERNET: the wallet queries public blockchain nodes for balances (address only; keys never leave the phone). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Read-only access to the on-card music library (no write, no network). -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"

@@ -17,9 +17,13 @@ import android.hardware.camera2.CameraCharacteristics;
 import android.location.GnssStatus;
 import android.location.Location;
 import android.location.LocationManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
+import android.provider.Settings;
 import android.nfc.NfcAdapter;
 import android.os.BatteryManager;
 import android.os.Build;
@@ -240,6 +244,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void sysRecon() { runOnUiThread(new Runnable(){ public void run(){ emitSys(); }}); }
         @JavascriptInterface public void torch(final boolean on){ runOnUiThread(new Runnable(){ public void run(){ doTorch(on); }}); }
         @JavascriptInterface public void vibrate(final int ms){ doVibrate(ms); }
+        // ---- connectivity: open the Wi-Fi panel to connect, and report online status ----
+        @JavascriptInterface public void wifiPanel(){ runOnUiThread(new Runnable(){ public void run(){ doWifiPanel(); }}); }
+        @JavascriptInterface public void netStatus(){ runOnUiThread(new Runnable(){ public void run(){ emitNet(); }}); }
         // ---- USB-serial (talk to attached modules: CC1101, PN532, generic UART) ----
         @JavascriptInterface public void serialList(){ runOnUiThread(new Runnable(){ public void run(){ emitSerialList(); }}); }
         @JavascriptInterface public void serialOpen(final int vid, final int pid, final int baud){
@@ -634,6 +641,44 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
             else v.vibrate(ms);
         } catch (Exception e) {}
+    }
+
+    // ---------------- Connectivity ----------------
+    /** Open Android's Wi-Fi connect panel (apps can't flip the Wi-Fi radio on A10+, but can show this). */
+    private void doWifiPanel() {
+        try {
+            Intent it;
+            if (Build.VERSION.SDK_INT >= 29) it = new Intent(Settings.Panel.ACTION_WIFI);
+            else it = new Intent(Settings.ACTION_WIFI_SETTINGS);
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(it);
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e2) {}
+        }
+    }
+    /** Report whether the phone actually has validated internet right now. */
+    private void emitNet() {
+        boolean online = false; String how = "offline";
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                if (Build.VERSION.SDK_INT >= 23) {
+                    Network n = cm.getActiveNetwork();
+                    NetworkCapabilities nc = (n != null) ? cm.getNetworkCapabilities(n) : null;
+                    if (nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                        online = true;
+                        how = nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi"
+                            : nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "cellular" : "online";
+                        if (Build.VERSION.SDK_INT >= 23 && !nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) how += " (no internet?)";
+                    }
+                } else {
+                    android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+                    online = ni != null && ni.isConnected();
+                    how = online ? "online" : "offline";
+                }
+            }
+        } catch (Exception e) {}
+        js("window.FXNET&&FXNET(" + online + ",'" + esc(how) + "')");
     }
 
     private void startWifi() {

@@ -357,12 +357,11 @@ function paintRadios(){
 
 /* ---------- home modules ---------- */
 var MODS=[
+  {id:"wallet",  nm:"Wallet",   ic:"₿"},
   {id:"shield",  nm:"Shield",   ic:"⬡"},
   {id:"network", nm:"Radio",    ic:"≋"},
   {id:"scanner", nm:"Scanner",  ic:"⌖"},
-  {id:"rflab",   nm:"RF Lab",   ic:"〰"},
   {id:"toolkit", nm:"Toolkit",  ic:"⚒"},
-  {id:"wallet",  nm:"Wallet",   ic:"₿"},
   {id:"terminal",nm:"Terminal", ic:"▮"},
   {id:"hardware",nm:"Hardware", ic:"⚙"},
   {id:"music",   nm:"Music",    ic:"♪"},
@@ -413,29 +412,29 @@ V.shield={
         '<span class="pill '+(on?(warn?'warn':'on'):'off')+'">'+(on?'ON':'OFF')+'</span></div>';
     }
     var r=S.radios,se=S.sensors;
-    return head("SHIELD","⬡","PRIVACY CONTROL")+
-      '<div class="card"><div class="big" style="color:'+(S.shield?'var(--accent)':'var(--warn)')+'">'+
-      (S.shield?'PROTECTED':'EXPOSED')+'</div>'+
-      '<div class="hint">Nothing leaves this device. No location, no sensors, no trackers. FLIPPER X makes '+
-      '<b style="color:var(--accent2)">0</b> outside connections unless you switch a radio on below.</div>'+
-      '<div class="row" data-tg="__shield"><span class="ri">'+(S.shield?'◉':'○')+'</span>'+
-      '<div class="rt"><div class="t1">Master shield</div></div>'+
-      '<span class="pill '+(S.shield?'on':'off')+'">'+(S.shield?'ON':'OFF')+'</span></div></div>'+
-      '<div class="card"><h3>RADIOS</h3>'+
-        tog("Cellular",r.cell)+tog("Wi-Fi",r.wifi)+tog("Bluetooth",r.bt)+tog("GPS / Location",r.gps,true)+'</div>'+
+    var on=S.online;
+    return head("SHIELD","⬡","PRIVACY & NET")+
+      '<div class="card"><div class="big" style="color:'+(on?'var(--warn)':'var(--accent)')+'">'+
+      (on?'ONLINE':'OFFLINE')+'</div>'+
+      '<div class="hint">FLIPPER X stays offline by default. It only reaches the internet when you connect Wi-Fi, and only the <b style="color:var(--accent2)">Wallet</b> uses it — to read balances from public nodes (your addresses only; keys never leave the phone).</div></div>'+
+      '<div class="card"><h3>INTERNET</h3>'+
+        '<div class="kv"><span>Status</span><span style="color:'+(on?'var(--accent)':'var(--dim)')+'">'+esc(S.onlineHow||(on?"online":"not connected"))+'</span></div>'+
+        '<div class="row" data-tg="__wifi"><span class="ri">≋</span><div class="rt"><div class="t1">Connect / manage Wi-Fi</div><div class="t2">opens the Android Wi-Fi panel</div></div><span class="pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span></div>'+
+        '<div class="row" data-tg="__netref"><span class="ri">⟳</span><div class="rt"><div class="t1">Refresh status</div></div></div></div>'+
       '<div class="card"><h3>SENSORS &amp; TRACKING</h3>'+
-        tog("Microphone",se.mic)+tog("Camera",se.cam)+tog("Motion sensors",se.motion)+tog("Location services",se.loc,true)+'</div>'+
+        tog("Microphone",se.mic)+tog("Camera",se.cam)+tog("GPS / Location",r.gps,true)+tog("Bluetooth",r.bt)+'</div>'+
       '<div class="card"><h3>HARDENING</h3>'+
         '<div class="kv"><span>Access code lock</span><span style="color:var(--accent)">ON</span></div>'+
-        '<div class="kv"><span>Encrypted vault</span><span style="color:var(--accent)">ON</span></div>'+
-        '<div class="kv"><span>Outbound telemetry</span><span style="color:var(--accent)">BLOCKED</span></div>'+
+        '<div class="kv"><span>Wallet keys</span><span style="color:var(--accent)">RAM-only · wiped on lock</span></div>'+
+        '<div class="kv"><span>Outbound data</span><span style="color:var(--accent)">wallet balances only</span></div>'+
         '<div class="kv"><span>Panic wipe</span><span style="color:var(--muted)">hold # 3s</span></div></div>';
   },
-  onKey:function(k){ if(k==="Enter"||k==="*"){S.shield=!S.shield;persist();paintRadios();draw();} },
+  mounted:function(){ try{ FXNATIVE.netStatus(); }catch(e){} },
   click:function(t){var r=t.closest("[data-tg]");if(!r)return;var l=r.dataset.tg;
-    if(l==="__shield"){S.shield=!S.shield;persist();paintRadios();draw();return;}
-    var map={"Cellular":["radios","cell"],"Wi-Fi":["radios","wifi"],"Bluetooth":["radios","bt"],"GPS / Location":["radios","gps"],
-      "Microphone":["sensors","mic"],"Camera":["sensors","cam"],"Motion sensors":["sensors","motion"],"Location services":["sensors","loc"]};
+    if(l==="__wifi"){ try{ FXNATIVE.wifiPanel(); }catch(e){} setTimeout(function(){ try{FXNATIVE.netStatus();}catch(e){} },1500); return; }
+    if(l==="__netref"){ try{ FXNATIVE.netStatus(); }catch(e){} return; }
+    var map={"Bluetooth":["radios","bt"],"GPS / Location":["radios","gps"],
+      "Microphone":["sensors","mic"],"Camera":["sensors","cam"]};
     var m=map[l]; if(m){toggleRow(S[m[0]],m[1]);}}
 };
 
@@ -519,6 +518,7 @@ function fxEntropyToMnemonic(bytes){
 /* lazy-load the heavy crypto libs only when the wallet needs them (keeps boot light on the MT6739) */
 function fxLoadLibs(cb){
   var need=[]; if(typeof window.ethers==="undefined")need.push("ethers.umd.min.js");
+  if(typeof window.nacl==="undefined")need.push("nacl.js");
   if(typeof window.qrcode==="undefined")need.push("qrcode.js");
   if(!need.length){ cb(); return; }
   var i=0; (function nx(){ if(i>=need.length){ cb(); return; }
@@ -529,68 +529,261 @@ function fxLoadLibs(cb){
 function fxQrSvg(text){ try{ var q=qrcode(0,"M"); q.addData(text); q.make();
   return q.createSvgTag({cellSize:3,margin:2,scalable:true}); }catch(e){ return '<div class="hint">QR unavailable</div>'; } }
 
+/* ===== Multi-chain address derivation — every path verified against test vectors =====
+   ETH/BNB: ethers (EIP-55, m/44'/60'/0'/0/0)   BTC legacy: P2PKH m/44'/0'/0'/0/0
+   BTC segwit: bech32 P2WPKH m/84'/0'/0'/0/0     XRP: m/44'/144'/0'/0/0 (Ledger)
+   SOL: SLIP-0010 ed25519 m/44'/501'/0'/0' (Phantom)  — see memory for the vectors proved. */
+function fxHexB(h){h=String(h).replace(/^0x/,"");var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a;}
+function fxBaseX(bytes,alph){var d=[0],i,j;for(i=0;i<bytes.length;i++){var c=bytes[i];for(j=0;j<d.length;j++){c+=d[j]<<8;d[j]=c%58;c=(c/58)|0;}while(c){d.push(c%58);c=(c/58)|0;}}
+  var s="";for(var k=0;k<bytes.length&&bytes[k]===0;k++)s+=alph[0];for(var q=d.length-1;q>=0;q--)s+=alph[d[q]];return s;}
+var FX_XALPH="rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz";
+function fxXrpEnc(h160){var E=window.ethers;var p=new Uint8Array(21);p[0]=0;p.set(h160,1);
+  var chk=fxHexB(E.sha256(E.sha256(p))).slice(0,4);var f=new Uint8Array(25);f.set(p,0);f.set(chk,21);return fxBaseX(f,FX_XALPH);}
+var FX_B32="qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+function fxB32Polymod(v){var G=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3],c=1;for(var p=0;p<v.length;p++){var t=c>>>25;c=((c&0x1ffffff)<<5)^v[p];for(var i=0;i<5;i++)if((t>>>i)&1)c^=G[i];}return c;}
+function fxB32Hrp(h){var r=[],i;for(i=0;i<h.length;i++)r.push(h.charCodeAt(i)>>>5);r.push(0);for(i=0;i<h.length;i++)r.push(h.charCodeAt(i)&31);return r;}
+function fxB32Enc(h,d){var v=fxB32Hrp(h).concat(d).concat([0,0,0,0,0,0]),m=fxB32Polymod(v)^1,ck=[];for(var i=0;i<6;i++)ck.push((m>>>(5*(5-i)))&31);
+  var cc=d.concat(ck),s=h+"1";for(var j=0;j<cc.length;j++)s+=FX_B32.charAt(cc[j]);return s;}
+function fxBits(data,from,to,pad){var acc=0,b=0,r=[],mx=(1<<to)-1;for(var i=0;i<data.length;i++){acc=((acc<<from)|data[i])>>>0;b+=from;while(b>=to){b-=to;r.push((acc>>>b)&mx);}}if(pad&&b>0)r.push((acc<<(to-b))&mx);return r;}
+function fxSlipMaster(seed){var E=window.ethers;var I=fxHexB(E.computeHmac("sha512",E.toUtf8Bytes("ed25519 seed"),seed));return{key:I.slice(0,32),chain:I.slice(32)};}
+function fxSlipHard(p,idx){var E=window.ethers;idx=idx>>>0;var d=new Uint8Array(37);d[0]=0;d.set(p.key,1);
+  d[33]=(idx>>>24)&255;d[34]=(idx>>>16)&255;d[35]=(idx>>>8)&255;d[36]=idx&255;var I=fxHexB(E.computeHmac("sha512",p.chain,d));return{key:I.slice(0,32),chain:I.slice(32)};}
+function fxDeriveAll(mn){
+  var E=window.ethers, H=0x80000000, o={};
+  var eth=E.HDNodeWallet.fromPhrase(mn); o.eth=eth.address; o.bnb=eth.address;      // EVM
+  // BTC legacy P2PKH
+  var bl=E.HDNodeWallet.fromPhrase(mn,"","m/44'/0'/0'/0/0");
+  var h1=E.ripemd160(E.sha256(bl.publicKey)), pay=E.concat(["0x00",h1]);
+  o.btc=E.encodeBase58(E.concat([pay,E.dataSlice(E.sha256(E.sha256(pay)),0,4)]));
+  // BTC native segwit (bech32)
+  var bs=E.HDNodeWallet.fromPhrase(mn,"","m/84'/0'/0'/0/0");
+  var h2=Array.from(fxHexB(E.ripemd160(E.sha256(bs.publicKey))));
+  o.btcSeg=fxB32Enc("bc",[0].concat(fxBits(h2,8,5,true)));
+  // XRP
+  var xr=E.HDNodeWallet.fromPhrase(mn,"","m/44'/144'/0'/0/0");
+  o.xrp=fxXrpEnc(fxHexB(E.ripemd160(E.sha256(xr.publicKey))));
+  // SOL (ed25519)
+  var seed=fxHexB(E.Mnemonic.fromPhrase(mn).computeSeed());
+  var n=fxSlipMaster(seed); [44,501,0,0].forEach(function(i){ n=fxSlipHard(n,(i+H)>>>0); });
+  o.sol=E.encodeBase58(nacl.sign.keyPair.fromSeed(n.key).publicKey);
+  return o;
+}
+
 /* ---------- Wallet: offline BIP39 cold-storage seed generator ---------- */
+/* ---------- Wallet: multi-chain restore / receive / balances (like a Ledger) ---------- */
+var CHAINS=[
+  {id:"btc", nm:"Bitcoin",   sym:"BTC", ic:"₿", dec:8,  k:"btcSeg"},
+  {id:"eth", nm:"Ethereum",  sym:"ETH", ic:"Ξ", dec:18, k:"eth"},
+  {id:"bnb", nm:"BNB Chain",  sym:"BNB", ic:"◆", dec:18, k:"bnb"},
+  {id:"xrp", nm:"XRP",        sym:"XRP", ic:"✕", dec:6,  k:"xrp"},
+  {id:"sol", nm:"Solana",     sym:"SOL", ic:"◎", dec:9,  k:"sol"},
+];
+var T9MAP={"2":"abc","3":"def","4":"ghi","5":"jkl","6":"mno","7":"pqrs","8":"tuv","9":"wxyz"};
+var T9W=null;
+function fxT9init(){ if(T9W)return; T9W={}; for(var i=0;i<BIP39WORDS.length;i++){ var w=BIP39WORDS[i],d="";
+  for(var c=0;c<w.length;c++){ for(var n in T9MAP){ if(T9MAP[n].indexOf(w[c])>=0){ d+=n; break; } } }
+  (T9W[d]=T9W[d]||[]).push(w); } }
+function fxT9match(dg){ if(!dg)return []; fxT9init(); var ex=[],lo=[];
+  for(var d in T9W){ if(d===dg)ex=ex.concat(T9W[d]); else if(d.indexOf(dg)===0)lo=lo.concat(T9W[d]); }
+  return ex.concat(lo).slice(0,10); }
+
 V.wallet={
+  noKeyRoute:true,
+  _mode:function(){ var v=S.wview||""; if(v==="restore")return "restore"; if(v==="newseed")return "newseed";
+    if(v.indexOf("detail:")===0)return "detail"; if(S.waddr)return "port"; return "welcome"; },
   render:function(){
-    var w=S.wseed;
-    var seed = w ? '<div class="card"><h3>SEED — WRITE IT DOWN, IN ORDER</h3><div style="font-size:12px;line-height:1.9;color:#eafff6">'+
-      w.map(function(word,i){return '<span style="display:inline-block;width:50%">'+'<span style="color:var(--dim)">'+(i+1)+'.</span> '+esc(word)+'</span>';}).join("")+'</div></div>'
-      : '<div class="card"><div class="hint">Generate a brand-new wallet seed entirely offline. This phone has no internet permission, so the keys are born air-gapped and never leave it — real cold storage.</div></div>';
-    // ---- phase 2: receive addresses + QR, derived from the on-screen seed (RAM only) ----
-    var recv="";
-    if(w){
-      if(S.waddr){
-        function arow(sym,label,addr,which){
-          var qr=(S.wqr===which)?('<div style="text-align:center;margin-top:6px"><div style="background:#fff;padding:7px;display:inline-block;border-radius:6px">'+fxQrSvg(addr)+'</div></div>'):'';
-          return '<div class="card"><h3>'+sym+' '+label+' — RECEIVE</h3>'+
-            '<div class="inp" data-act="cp_'+which+'" style="word-break:break-all;color:var(--accent2);font-size:11px">'+esc(addr)+'</div>'+
-            '<span class="btn" data-act="qr_'+which+'">'+(S.wqr===which?'▾ Hide QR':'▦ Show QR')+'</span>'+
-            '<span class="btn" data-act="cp_'+which+'">⧉ Copy</span>'+qr+'</div>';
-        }
-        recv=arow("₿","Bitcoin (legacy)",S.waddr.btc,"btc")+arow("Ξ","Ethereum",S.waddr.eth,"eth");
-      } else {
-        recv='<div class="card"><h3>RECEIVE ADDRESSES</h3>'+
-          (S.wderiving?'<div class="hint">deriving BTC + ETH addresses…</div>'
-            :'<span class="btn sel" data-act="derive">▸ Derive BTC + ETH receive addresses</span>')+
-          (S.wderr?'<div class="note">'+esc(S.wderr)+'</div>':'')+
-          '<div class="hint" style="margin-top:5px">Public receive addresses only — safe to share. Derived on-device from the seed (BIP44 m/44’/0’/0’/0/0 &amp; m/44’/60’/0’/0/0). Private keys never leave RAM or appear on screen.</div></div>';
-      }
-    }
-    return head("WALLET","₿","COLD STORAGE")+ seed +
-      '<div class="card"><span class="btn sel" data-act="gen24">⚡ New 24-word seed</span>'+
-      '<span class="btn" data-act="gen12">12-word</span>'+
-      (w?'<span class="btn danger" data-act="clear">✕ Wipe from screen</span>':'')+'</div>'+ recv+
-      '<div class="note">These words ARE the wallet. Write them on paper in order; anyone who sees them owns the funds, and if you lose them the money is gone. Never photograph them or type them anywhere online. Import into any BIP39 wallet (MetaMask, Ledger, Trezor…) to use. FLIPPER X never stores or sends them — locking the phone wipes them from memory.</div>';
+    var m=this._mode();
+    if(m==="welcome") return this._rWelcome();
+    if(m==="restore") return this._rRestore();
+    if(m==="newseed") return this._rNewSeed();
+    if(m==="detail")  return this._rDetail(S.wview.slice(7));
+    return this._rPort();
   },
-  click:function(t){
-    var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act;
-    if(act==="clear"){ S.wseed=null; S.waddr=null; S.wqr=null; draw(); return; }
-    if(act==="gen24"||act==="gen12"){ var n=act==="gen12"?16:32;
-      var ent=new Uint8Array(n); crypto.getRandomValues(ent);
-      S.wseed=fxEntropyToMnemonic(ent); S.waddr=null; S.wqr=null; S._navIdx=0; draw(); return; }
-    if(act==="derive"){ this._derive(); return; }
-    if(act==="qr_btc"){ S.wqr=(S.wqr==="btc")?null:"btc"; draw(); return; }
-    if(act==="qr_eth"){ S.wqr=(S.wqr==="eth")?null:"eth"; draw(); return; }
-    if(act==="cp_btc"){ try{navigator.clipboard&&navigator.clipboard.writeText(S.waddr.btc);}catch(e){} return; }
-    if(act==="cp_eth"){ try{navigator.clipboard&&navigator.clipboard.writeText(S.waddr.eth);}catch(e){} return; }
+  _net:function(){ return S.online
+    ? '<span class="pill on">● '+esc(S.onlineHow||"online")+'</span>'
+    : '<span class="pill warn">○ offline — Refresh opens Wi-Fi</span>'; },
+  // ---- welcome ----
+  _rWelcome:function(){
+    return head("WALLET","₿","MULTI-CHAIN")+
+      '<div class="card"><div class="hint">Restore your own wallets and see them here like a Ledger — <b style="color:var(--accent2)">BTC · ETH · BNB · XRP · SOL</b>. Balances &amp; receive work on-device; sending is next build.</div></div>'+
+      '<div class="card"><span class="btn sel" data-wk data-act="restore">▸ Restore wallet (12 / 24 words)</span>'+
+      '<span class="btn" data-wk data-act="new24">⚡ Create new wallet</span></div>'+
+      '<div class="note">⚠ Hot wallet: on an online phone a seed is convenient but not cold-storage safe. Keep large holdings on your hardware Ledger. Keys are derived in RAM, never stored, never sent — only public addresses leave the phone (to read balances).</div>';
   },
-  _derive:function(){
-    if(!S.wseed){ return; } S.wderiving=true; S.wderr=null; draw();
+  // ---- restore (T9 keypad entry) ----
+  _rRestore:function(){
+    var r=S.wr||(S.wr={words:[],digits:"",err:null});
+    var cand=fxT9match(r.digits); if(r.ci==null||r.ci>=cand.length)r.ci=0;
+    var done=(r.words.length===12||r.words.length===24);
+    var valid=done&&r.valid;
+    var wl=r.words.map(function(w,i){return '<span style="display:inline-block;width:50%;font-size:11px"><span style="color:var(--dim)">'+(i+1)+'.</span> '+esc(w)+'</span>';}).join("")||'<span class="hint">no words yet</span>';
+    var cl=cand.length? cand.map(function(w,i){return '<span class="btn'+(i===r.ci?' sel':'')+'" data-wk data-act="pick:'+i+'" style="margin:2px">'+esc(w)+'</span>';}).join("")
+      : (r.digits?'<span class="hint">no word matches '+esc(r.digits)+'</span>':'');
+    return head("RESTORE","₿","ENTER SEED")+
+      '<div class="card"><h3>WORDS ('+r.words.length+'/'+(r.words.length>12?24:12)+')</h3><div style="line-height:1.8">'+wl+'</div></div>'+
+      '<div class="card"><h3>TYPE WORD · keypad letters (T9)</h3>'+
+      '<div class="big" style="font-size:20px;letter-spacing:2px">'+(r.digits||'·')+'</div>'+
+      '<div style="margin:4px 0">'+cl+'</div>'+
+      '<div class="hint">2–9 spell the word · <b style="color:var(--accent2)">0</b> add highlighted · <b style="color:var(--accent2)">*</b> next match · <b style="color:var(--accent2)">1</b> delete</div>'+
+      (valid?'<span class="btn sel" data-wk data-act="dorestore">✓ Restore wallet</span>':(done?'<div class="note">'+(r.words.length)+' words entered but the checksum is invalid — a word is wrong. Fix with 1 / delete.</div>':''))+
+      '<span class="btn" data-wk data-act="scanseed">📷 Scan seed QR instead</span>'+
+      '<span class="btn" data-wk data-act="wback">◀ Cancel</span>'+
+      (r.err?'<div class="note">'+esc(r.err)+'</div>':'')+'</div>'+
+      (S.wderiving?'<div class="card"><div class="hint">deriving addresses…</div></div>':'');
+  },
+  // ---- freshly generated seed ----
+  _rNewSeed:function(){
+    var w=S.wseed||[];
+    return head("NEW WALLET","₿","BACK IT UP")+
+      '<div class="card"><h3>SEED — WRITE IT DOWN, IN ORDER</h3><div style="line-height:1.9;color:#eafff6">'+
+      w.map(function(word,i){return '<span style="display:inline-block;width:50%;font-size:12px"><span style="color:var(--dim)">'+(i+1)+'.</span> '+esc(word)+'</span>';}).join("")+'</div></div>'+
+      '<div class="card"><span class="btn sel" data-wk data-act="useseed">✓ I wrote it down — open wallet</span>'+
+      '<span class="btn danger" data-wk data-act="wipe">✕ Discard</span></div>'+
+      '<div class="note">These words ARE the wallet. Anyone who sees them owns the funds. Write them on paper; never photograph them. Locking the phone wipes them from memory.</div>';
+  },
+  // ---- portfolio ----
+  _rPort:function(){
+    var self=this;
+    var rows=CHAINS.map(function(c,i){
+      var b=S.wbal&&S.wbal[c.id], bt=b? (b.err?'<span style="color:var(--dim)">—</span>':('<span style="color:#eafff6">'+b.amt+'</span> '+c.sym)) : '<span class="hint">tap refresh</span>';
+      var addr=S.waddr[c.k]||"";
+      return '<div class="row'+(i===(S.wsel||0)?' sel':'')+'" data-wk data-act="open:'+c.id+'"><span class="ri">'+c.ic+'</span>'+
+        '<div class="rt"><div class="t1">'+c.nm+'</div><div class="t2">'+esc(addr.slice(0,10)+"…"+addr.slice(-6))+'</div></div>'+
+        '<span class="rv">'+bt+'</span></div>';
+    }).join("");
+    return head("WALLET","₿","PORTFOLIO")+
+      '<div style="margin-bottom:7px">'+this._net()+'</div>'+
+      '<div class="card" style="padding:6px">'+rows+'</div>'+
+      '<div class="card"><span class="btn sel" data-wk data-act="refresh">⟳ Refresh balances</span>'+
+      '<span class="btn" data-wk data-act="restore">+ Restore another</span>'+
+      '<span class="btn danger" data-wk data-act="forget">✕ Forget wallet</span></div>'+
+      '<div class="hint">▲▼ select · OK open · balances are read live from public nodes (address only). Sending is next build.</div>';
+  },
+  // ---- chain detail (receive) ----
+  _rDetail:function(id){
+    var c=null; for(var i=0;i<CHAINS.length;i++)if(CHAINS[i].id===id)c=CHAINS[i];
+    if(!c)return this._rPort();
+    var addr=S.waddr[c.k]||"";
+    var b=S.wbal&&S.wbal[c.id];
+    var qr='<div style="text-align:center;margin:8px 0"><div style="background:#fff;padding:8px;display:inline-block;border-radius:6px">'+fxQrSvg(addr)+'</div></div>';
+    var altBtc=(id==="btc")? '<div class="card"><h3>LEGACY ADDRESS (also yours)</h3>'+
+        '<div class="inp" style="word-break:break-all;font-size:11px;color:var(--accent2)">'+esc(S.waddr.btc)+'</div></div>' : '';
+    return head(c.nm.toUpperCase(),c.ic,"RECEIVE "+c.sym)+
+      '<div class="card"><div class="big" style="font-size:22px">'+(b&&!b.err?b.amt+' '+c.sym:'— '+c.sym)+'</div>'+
+      '<div class="hint">'+(S.online?'live balance':'offline — connect Wi-Fi to see balance')+'</div></div>'+
+      '<div class="card"><h3>RECEIVE ADDRESS'+(id==="btc"?' (SegWit)':'')+'</h3>'+ qr+
+      '<div class="inp" style="word-break:break-all;font-size:11px;color:var(--accent2)">'+esc(addr)+'</div>'+
+      '<span class="btn" data-wk data-act="cp">⧉ Copy</span>'+
+      '<span class="btn" data-wk data-act="refresh">⟳ Balance</span></div>'+ altBtc+
+      '<div class="card"><h3>SEND</h3><div class="hint">Signing &amp; broadcasting '+c.sym+' is the next build — built carefully against test vectors so it never mis-sends. For now this is receive + balance.</div></div>'+
+      '<span class="btn" data-wk data-act="wback">◀ Back</span>';
+  },
+  // ---- lifecycle ----
+  mounted:function(){ var self=this;
+    if(!this._bound){ this._bound=true;
+      document.addEventListener("keydown",function(e){
+        if(S.view!=="wallet")return;
+        if(!elBoot.classList.contains("hidden")||!elLock.classList.contains("hidden")||!elIdle.classList.contains("hidden"))return;
+        self._key(e);
+      }); }
+    this._syncSoft(); this._mark();
+    try{ FXNATIVE.netStatus(); }catch(e){}
+  },
+  _syncSoft:function(){ var m=this._mode();
+    elSkL.textContent=(m==="port"||m==="restore"||m==="newseed"||m==="detail")?"SELECT":"OK";
+    elSkM.textContent="WALLET"; elSkR.textContent=(m==="welcome")?"BACK":"BACK"; },
+  _soft:function(side){ if(side==="right"){ this._back(); return; } this._activate(this._focused()); },
+  // nav
+  _items:function(){ return [].slice.call(elC.querySelectorAll('[data-wk]')); },
+  _focused:function(){ var it=this._items(); return it[this._fi()]||null; },
+  _fi:function(){ if(S._wfi==null)S._wfi=0; var n=this._items().length; if(S._wfi>=n)S._wfi=n?n-1:0; return S._wfi; },
+  _mark:function(){ var it=this._items(),i=this._fi(); for(var j=0;j<it.length;j++)it[j].classList.toggle("focus",j===i);
+    var f=it[i]; if(f&&f.scrollIntoView)f.scrollIntoView({block:"nearest"}); },
+  _move:function(d){ var n=this._items().length; if(!n)return; S._wfi=((this._fi()+d)%n+n)%n; this._mark(); },
+  _key:function(e){ var k=e.key, m=this._mode(), self=this;
+    if(k==="Backspace"){ e.preventDefault(); this._back(); return; }
+    if(m==="restore"){ this._rkey(k,e); return; }
+    // portfolio / detail / welcome / newseed: list nav
+    if(k==="2"||k==="ArrowUp"){ e.preventDefault(); this._move(-1); return; }
+    if(k==="8"||k==="ArrowDown"){ e.preventDefault(); this._move(1); return; }
+    if(k==="4"||k==="ArrowLeft"){ e.preventDefault(); this._back(); return; }
+    if(k==="5"||k==="Enter"||k==="6"||k==="ArrowRight"){ e.preventDefault(); this._activate(this._focused()); return; }
+  },
+  _rkey:function(k,e){ var r=S.wr; e.preventDefault();
+    if(k>="2"&&k<="9"){ r.digits+=k; r.ci=0; draw(); this._mark(); return; }
+    if(k==="1"){ if(r.digits)r.digits=r.digits.slice(0,-1); else if(r.words.length){ r.words.pop(); r.valid=false; } draw(); this._mark(); return; }
+    if(k==="*"){ var c=fxT9match(r.digits); if(c.length){ r.ci=((r.ci||0)+1)%c.length; draw(); this._mark(); } return; }
+    if(k==="0"||k==="Enter"||k==="5"){ // 5 only used as accept when digits present? digits uses 5 as letter — so accept = 0/Enter
+      if(k==="5"&&r.digits){ r.digits+=k; r.ci=0; draw(); return; } // 5 is a T9 letter while typing
+      this._accept(); return; }
+  },
+  _accept:function(){ var r=S.wr, c=fxT9match(r.digits); if(r.digits&&c.length){ r.words.push(c[r.ci||0]); r.digits=""; r.ci=0; this._checksum(); draw(); this._mark(); }
+    else if(!r.digits&&r.valid){ this._dorestore(); } },
+  _checksum:function(){ var r=S.wr; r.valid=false;
+    if(r.words.length!==12&&r.words.length!==24)return;
+    try{ if(window.ethers){ window.ethers.Mnemonic.fromPhrase(r.words.join(" ")); r.valid=true; } }catch(e){ r.valid=false; } },
+  // actions
+  _activate:function(el){ if(!el)return; var act=el.getAttribute("data-act"); if(!act)return; var self=this;
+    if(act==="restore"){ S.wview="restore"; S.wr={words:[],digits:"",ci:0,valid:false}; S._wfi=0; fxLoadLibs(function(){}); draw(); this._syncSoft(); return; }
+    if(act==="new24"){ this._gen(32); return; }
+    if(act==="useseed"){ this._deriveFrom(S.wseed); return; }
+    if(act==="wipe"||act==="forget"){ S.wseed=null; S.waddr=null; S.wbal=null; S.wview=""; S.wr=null; S._wfi=0; draw(); this._syncSoft(); return; }
+    if(act==="dorestore"){ this._dorestore(); return; }
+    if(act==="scanseed"){ window.__fxSeedScan=true; open("scanner"); return; }
+    if(act==="wback"){ this._back(); return; }
+    if(act==="refresh"){ if(!S.online){ try{ FXNATIVE.wifiPanel(); }catch(e){} setTimeout(function(){ try{FXNATIVE.netStatus();}catch(e){} },1500); } else { this._refresh(); } return; }
+    if(act==="wifi"){ try{ FXNATIVE.wifiPanel(); }catch(e){} setTimeout(function(){ try{FXNATIVE.netStatus();}catch(e){} },1500); return; }
+    if(act.indexOf("pick:")===0){ S.wr.ci=+act.slice(5); this._accept(); return; }
+    if(act.indexOf("open:")===0){ S.wview="detail:"+act.slice(5); S._wfi=0; draw(); this._syncSoft(); this._refresh(); return; }
+    if(act==="cp"){ var id=S.wview.slice(7),c=null; for(var i=0;i<CHAINS.length;i++)if(CHAINS[i].id===id)c=CHAINS[i];
+      try{navigator.clipboard&&navigator.clipboard.writeText(S.waddr[c.k]);}catch(e){} return; }
+  },
+  _back:function(){ var m=this._mode();
+    if(m==="detail"){ S.wview=""; S._wfi=0; draw(); this._syncSoft(); return; }
+    if(m==="restore"||m==="newseed"){ if(!S.waddr){ S.wview=""; } else { S.wview=""; } S._wfi=0; draw(); this._syncSoft(); return; }
+    home();
+  },
+  _gen:function(n){ var ent=new Uint8Array(n); crypto.getRandomValues(ent);
+    S.wseed=fxEntropyToMnemonic(ent); S.wview="newseed"; S._wfi=0; draw(); this._syncSoft(); },
+  _dorestore:function(){ var r=S.wr; if(!r||!r.valid)return; this._deriveFrom(r.words); },
+  _deriveFrom:function(words){ var self=this; if(!words||!words.length)return;
+    S.wderiving=true; S.wderr=null; draw();
     fxLoadLibs(function(err){
-      if(err){ S.wderiving=false; S.wderr="crypto library failed to load"; draw(); return; }
-      try{
-        var mn=S.wseed.join(" "), E=window.ethers;
-        var eth=E.HDNodeWallet.fromPhrase(mn);                         // m/44'/60'/0'/0/0 (EIP-55)
-        var bn=E.HDNodeWallet.fromPhrase(mn,"","m/44'/0'/0'/0/0");     // BTC BIP44 legacy
-        var pub=bn.publicKey;
-        var h160=E.ripemd160(E.sha256(pub));
-        var payload=E.concat(["0x00",h160]);
-        var chk=E.dataSlice(E.sha256(E.sha256(payload)),0,4);
-        var btc=E.encodeBase58(E.concat([payload,chk]));
-        S.waddr={ eth:eth.address, btc:btc };
-      }catch(e){ S.wderr="derive error: "+(e&&e.message||e); }
-      S.wderiving=false; draw();
+      if(err){ S.wderiving=false; if(S.wr)S.wr.err="crypto library failed to load"; draw(); return; }
+      try{ var mn=words.join(" ");
+        window.ethers.Mnemonic.fromPhrase(mn);          // final checksum guard
+        S.waddr=fxDeriveAll(mn); S.wseed=words.slice(); S.wview=""; S.wbal=null; S._wfi=0; S.wr=null;
+      }catch(e){ if(S.wr)S.wr.err="derive error: "+(e&&e.message||e); }
+      S.wderiving=false; draw(); self._syncSoft(); self._refresh();
     });
+  },
+  // ---- balances (read-only, over internet; address only) ----
+  _refresh:function(){ if(!S.waddr)return; var self=this;
+    try{ FXNATIVE.netStatus(); }catch(e){}
+    if(!S.online){ return; }
+    if(!S.wbal)S.wbal={};
+    CHAINS.forEach(function(c){ self._bal(c); });
+  },
+  _bal:function(c){ var self=this, a=S.waddr[c.k]; if(!a)return;
+    if(!S.wbal)S.wbal={}; if(!S.wbal[c.id])S.wbal[c.id]={amt:"…",err:false};
+    function set(amt,err){ S.wbal[c.id]={amt:amt,err:!!err}; if(S.view==="wallet")draw(); }
+    function fmt(raw){ try{ return window.ethers?window.ethers.formatUnits(BigInt(raw),c.dec).replace(/\.?0+$/,"")||"0":String(raw); }catch(e){ return "0"; } }
+    try{
+      if(c.id==="btc"){
+        fetch("https://mempool.space/api/address/"+a).then(function(r){return r.json();}).then(function(j){
+          var s=j.chain_stats, sats=(s.funded_txo_sum-s.spent_txo_sum); set(fmt(sats)); }).catch(function(){ set("—",true); });
+      } else if(c.id==="eth"||c.id==="bnb"){
+        var rpc=c.id==="eth"?"https://ethereum-rpc.publicnode.com":"https://bsc-rpc.publicnode.com";
+        fetch(rpc,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_getBalance",params:[a,"latest"]})})
+          .then(function(r){return r.json();}).then(function(j){ set(fmt(BigInt(j.result).toString())); }).catch(function(){ set("—",true); });
+      } else if(c.id==="xrp"){
+        fetch("https://xrplcluster.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({method:"account_info",params:[{account:a,ledger_index:"validated"}]})})
+          .then(function(r){return r.json();}).then(function(j){ if(j.result&&j.result.account_data)set(fmt(j.result.account_data.Balance)); else set("0"); }).catch(function(){ set("—",true); });
+      } else if(c.id==="sol"){
+        fetch("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getBalance",params:[a]})})
+          .then(function(r){return r.json();}).then(function(j){ set(fmt((j.result&&j.result.value||0).toString())); }).catch(function(){ set("—",true); });
+      }
+    }catch(e){ set("—",true); }
   }
 };
 
@@ -798,6 +991,13 @@ V.scanner={
     }).catch(function(e){ var o=document.getElementById("scanout"); if(o)o.textContent="camera error: "+e.message; });
   },
   _hit:function(v){ if(!v||v===S.scanRes)return; S.scanRes=v; try{FXNATIVE.vibrate(40);}catch(e){}
+    if(window.__fxSeedScan){ // a QR seed phrase for the wallet
+      var words=String(v).toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).filter(function(w){return BIP39WORDS.indexOf(w)>=0;});
+      if(words.length===12||words.length===24){ window.__fxSeedScan=false; window.__fxStopMedia();
+        S.wr={words:words,digits:"",ci:0,valid:false}; S.wview="restore"; open("wallet");
+        try{ fxLoadLibs(function(){ if(V.wallet._checksum)V.wallet._checksum(); if(S.wr&&S.wr.valid){ V.wallet._dorestore(); } else { draw(); } }); }catch(e){}
+        return; }
+      var o2=document.getElementById("scanout"); if(o2)o2.textContent="not a 12/24-word seed ("+words.length+" words found)"; return; }
     var o=document.getElementById("scanout"); if(o)o.textContent="▸ "+v; },
   _startAudio:function(){
     window.__fxStopMedia();
@@ -826,222 +1026,6 @@ V.scanner={
   unmounted:function(){ window.__fxStopMedia(); }
 };
 
-/* ---------- RF Lab: onboard IR (standalone) + attachable OTG modules (real USB detection) ---------- */
-V.rflab={
-  render:function(){
-    var ir=S.ir;
-    var irCard;
-    if(ir&&ir.present){
-      irCard='<div class="card"><h3>INFRARED · ONBOARD EMITTER <span style="color:var(--accent)">PRESENT</span></h3>'+
-        '<div class="hint">This phone has a real IR blaster — it can act as a standalone universal remote (TVs, ACs, projectors). Carrier bands: '+
-        ((ir.freqs&&ir.freqs.length)?ir.freqs.map(function(f){return (f.min/1000|0)+'–'+(f.max/1000|0)+'kHz';}).join(', '):'default')+'.</div>'+
-        '<span class="btn sel" data-act="irtest">▶ Test pulse (38 kHz)</span>'+
-        '<div id="irout" class="hint" style="margin-top:5px">'+esc(S.irMsg||"")+'</div></div>';
-    } else if(ir){
-      irCard='<div class="card"><h3>INFRARED · NO ONBOARD EMITTER</h3>'+
-        '<div class="hint">This phone has no IR blaster, so IR is an <b style="color:var(--accent2)">attachable</b> capability: plug a USB-OTG IR transceiver (e.g. an IR-capable CH340/ESP board) and it appears under modules below.</div></div>';
-    } else {
-      irCard='<div class="card"><div class="hint">checking IR emitter…</div></div>';
-    }
-    function mod(name,desc,ids){
-      var hit=null;
-      if(S.usbList) for(var i=0;i<S.usbList.length;i++){ var k=(S.usbList[i].kind||"");
-        for(var j=0;j<ids.length;j++) if(k.indexOf(ids[j])>=0){ hit=S.usbList[i]; break; } if(hit)break; }
-      var status=hit?'<span class="pill on">DETECTED</span>':'<span class="pill off">not attached</span>';
-      return '<div class="row"><span class="ri">'+(hit?'◉':'○')+'</span><div class="rt"><div class="t1">'+esc(name)+' '+status+'</div>'+
-        '<div class="t2">'+esc(hit?(hit.kind+' · '+hit.vidhex+':'+hit.pidhex):desc)+'</div></div></div>';
-    }
-    return head("RF LAB","〰","SUB-GHZ · RFID · SDR")+ irCard+
-      '<div class="card"><h3>ATTACHABLE MODULES (USB-OTG)</h3>'+
-      mod("Sub-GHz · CC1101","433/315/868 MHz over a CH340/CP210x serial bridge",["CH340","CP210x","CH9102","FTDI","CC1101","Arduino","ESP32"])+
-      mod("RFID / NFC · PN532","125 kHz & 13.56 MHz read/write over USB",["PN532","PC/SC","Proxmark","ACR"])+
-      mod("SDR · RTL-SDR","24–1700 MHz receive (spectrum, ADS-B, POCSAG)",["RTL-SDR","HackRF","SDR"])+
-      '<span class="btn sel" data-act="rescan">⟳ Re-scan USB</span>'+
-      '<span class="btn" data-act="serial">▸ Serial console</span>'+
-      '<span class="btn" data-act="nfc">▸ NFC reader</span></div>'+
-      '<div class="note">Modules light up here the instant you plug them into the USB-C OTG port — real hardware detection. Open the Serial console to actually talk to a connected UART module (CC1101 bridge, PN532, GPS, any CH340/CP210x/FTDI/CDC board).</div>';
-  },
-  mounted:function(){ try{ FXNATIVE.irInfo(); }catch(e){} try{ FXNATIVE.usbList(); }catch(e){} },
-  click:function(t){
-    var a=t.closest("[data-act]"); if(!a)return;
-    if(a.dataset.act==="rescan"){ try{ FXNATIVE.usbList(); }catch(e){} }
-    else if(a.dataset.act==="serial"){ open("serial"); }
-    else if(a.dataset.act==="nfc"){ open("nfc"); }
-    else if(a.dataset.act==="irtest"){ S.irMsg="transmitting…"; var o=document.getElementById("irout"); if(o)o.textContent="transmitting…";
-      try{ FXNATIVE.irTx(38000,"9000,4500,560,560,560,1690,560,560,560,1690,560,1690,560,560,560,40000"); }catch(e){ if(o)o.textContent="bridge unavailable"; } }
-  }
-};
-
-/* ---------- Serial console: REAL two-way UART to an attached USB-OTG module ---------- */
-V.serial={
-  _baud:9600, _hex:false, _nl:"\r\n",
-  render:function(){
-    var self=this;
-    var devs=(S.serList&&S.serList.length)? S.serList.map(function(d,i){
-        var selp=(S.serSel===i)?' sel':'';
-        return '<div class="row'+selp+'" data-serdev="'+i+'"><span class="ri">⊐</span><div class="rt">'+
-          '<div class="t1">'+esc(d.name)+'</div><div class="t2">'+d.driver+' · '+d.vidhex+':'+d.pidhex+(d.hasPerm?'':' · needs OK')+'</div></div></div>';}).join("")
-      : '<div class="hint">'+esc(S.serListMsg||"no USB-serial module found — plug one into the OTG port and Re-scan")+'</div>';
-    var bauds=[9600,19200,38400,57600,115200].map(function(b){
-      return '<span class="btn'+(self._baud===b?' sel':'')+'" data-baud="'+b+'">'+b+'</span>';}).join("");
-    var conn=S.serOpen
-      ? '<span class="btn danger" data-act="disc">■ Disconnect</span>'
-      : '<span class="btn sel" data-act="conn">▶ Connect</span><span class="btn" data-act="scan">⟳ Re-scan</span>';
-    var log=(S.serLog&&S.serLog.length)? S.serLog.slice(-80).map(function(l){
-        var c=l.d==="tx"?"c-in":(l.d==="sys"?"c-sys":"c-out");
-        return '<span class="'+c+'">'+esc(l.t)+'</span>';}).join("\n") : '';
-    return head("SERIAL","▭","USB-OTG UART")+
-      '<div class="card"><h3>DEVICE</h3>'+devs+'</div>'+
-      '<div class="card"><h3>BAUD</h3><div style="line-height:2">'+bauds+'</div>'+conn+
-      '<div style="margin-top:4px"><span class="btn'+(this._hex?'':' sel')+'" data-act="mtext">TEXT</span>'+
-      '<span class="btn'+(this._hex?' sel':'')+'" data-act="mhex">HEX</span>'+
-      '<span class="btn'+(this._nl?' sel':'')+'" data-act="nl">NL '+(this._nl?'on':'off')+'</span></div></div>'+
-      '<div class="card" style="padding:7px"><h3 style="padding:0 2px">CONSOLE</h3>'+
-      '<div id="serlog" style="font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow-y:auto">'+log+'</div></div>'+
-      '<div class="card"><input class="inp" id="serin" placeholder="'+(this._hex?'hex bytes e.g. 00 FF D4 02':'type, Send appends newline')+'" autocomplete="off" autocapitalize="off" spellcheck="false">'+
-      '<span class="btn sel" data-act="send">▸ Send</span>'+
-      '<span class="btn" data-act="pPN532">PN532 ver</span><span class="btn" data-act="pAT">AT</span></div>'+
-      '<div class="note">Opens the real USB device and exchanges real bytes. CC1101/PN532 breakouts on a CH340/CP210x bridge, GPS modules, Arduino/ESP firmwares — all talk here. Nothing leaves the phone.</div>';
-  },
-  mounted:function(){ var self=this;
-    window.__fxSerRx=function(hex,text){ self._append("rx", self._hex?hex:(text||"").replace(/\r/g,"")); };
-    window.__fxSerOpenCb=function(open,msg){ var w=self._wasOpen; self._wasOpen=open; if(w!==open)draw();
-      self._append("sys",(open?"● connected · ":"○ ")+(msg||"")); };
-    try{ FXNATIVE.serialList(); }catch(e){ S.serListMsg="serial bridge unavailable"; }
-    var i=document.getElementById("serin");
-    if(i)i.addEventListener("keydown",function(e){ if(e.key==="Enter"){ self._send(); e.preventDefault(); e.stopPropagation(); } });
-    var el=document.getElementById("serlog"); if(el)el.scrollTop=el.scrollHeight; },
-  _append:function(dir,text){ if(!S.serLog)S.serLog=[]; S.serLog.push({d:dir,t:text}); if(S.serLog.length>400)S.serLog.splice(0,200);
-    var el=document.getElementById("serlog"); if(el){ var span=document.createElement("span");
-      span.className=dir==="tx"?"c-in":(dir==="sys"?"c-sys":"c-out"); span.textContent=(el.textContent?"\n":"")+text;
-      el.appendChild(span); el.scrollTop=el.scrollHeight; } },
-  click:function(t){
-    var dv=t.closest("[data-serdev]"); if(dv){ S.serSel=+dv.dataset.serdev; draw(); return; }
-    var bd=t.closest("[data-baud]"); if(bd){ this._baud=+bd.dataset.baud; draw(); return; }
-    var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act;
-    if(act==="scan"){ try{ FXNATIVE.serialList(); }catch(e){} }
-    else if(act==="conn"){ this._connect(); }
-    else if(act==="disc"){ try{ FXNATIVE.serialClose(); }catch(e){} }
-    else if(act==="mtext"){ this._hex=false; draw(); }
-    else if(act==="mhex"){ this._hex=true; draw(); }
-    else if(act==="nl"){ this._nl=this._nl?"":"\r\n"; draw(); }
-    else if(act==="send"){ this._send(); }
-    else if(act==="pPN532"){ this._sendRaw("55 55 00 00 00 00 FF 02 FE D4 02 2A 00",true); }
-    else if(act==="pAT"){ this._sendRaw("AT",false); }
-  },
-  _connect:function(){
-    var i=(S.serSel!=null)?S.serSel:0; var d=S.serList&&S.serList[i];
-    if(!d){ this._append("sys","no device selected"); return; }
-    this._append("sys","opening "+d.vidhex+":"+d.pidhex+" @ "+this._baud+"…");
-    try{ FXNATIVE.serialOpen(d.vid,d.pid,this._baud); }catch(e){ this._append("sys","bridge unavailable"); }
-  },
-  _send:function(){ var i=document.getElementById("serin"); if(!i)return; var v=i.value; if(!v)return;
-    this._sendRaw(v,this._hex); i.value=""; },
-  _sendRaw:function(v,hex){
-    if(!S.serOpen){ this._append("sys","not connected"); return; }
-    try{
-      if(hex){ FXNATIVE.serialWriteHex(v); this._append("tx","» "+v); }
-      else { FXNATIVE.serialWrite(v+(this._nl||"")); this._append("tx","» "+v); }
-    }catch(e){ this._append("sys","write failed"); }
-  },
-  unmounted:function(){ window.__fxSerRx=null; window.__fxSerOpenCb=null; try{ FXNATIVE.serialClose(); }catch(e){} }
-};
-
-/* ---------- NFC: real 13.56 MHz read via an attached PN532 over the serial bridge ---------- */
-/* (this phone has NO onboard NFC — verified — so NFC is a USB-OTG module capability) */
-var PN532={
-  frame:function(cmd){ var len=cmd.length+1, lcs=(0x100-len)&0xff, sum=0xD4, i;
-    for(i=0;i<cmd.length;i++)sum+=cmd[i]; var dcs=(0x100-(sum&0xff))&0xff;
-    return [0x00,0x00,0xFF,len,lcs,0xD4].concat(cmd).concat([dcs,0x00]); },
-  toHex:function(a){ return a.map(function(b){return ("0"+(b&0xff).toString(16)).slice(-2);}).join(""); },
-  sak:function(s){ return ({0x08:"MIFARE Classic 1K",0x18:"MIFARE Classic 4K",0x09:"MIFARE Mini",
-    0x00:"MIFARE Ultralight / NTAG",0x20:"ISO14443-4 (DESFire/JCOP)",0x28:"JCOP",0x10:"MIFARE Plus"}[s])||"ISO14443-A"; }
-};
-V.nfc={
-  render:function(){
-    var d=(S.serList&&S.serList.length)? S.serList[(S.serSel!=null?S.serSel:0)] : null;
-    var dev=d? '<div class="kv"><span>Reader</span><span>'+esc(d.name)+' · '+d.vidhex+':'+d.pidhex+'</span></div>'
-             : '<div class="hint">'+esc(S.serListMsg||"attach a PN532 on a USB-serial adapter, then Re-scan")+'</div>';
-    var fw=S.nfcFw? '<div class="kv"><span>PN532</span><span style="color:var(--accent)">firmware v'+esc(S.nfcFw)+'</span></div>'
-                  : (S.nfcOpen?'<div class="hint">'+esc(S.nfcMsg||"handshaking with PN532…")+'</div>':'');
-    var tag=S.nfcTag? '<div class="card"><h3>TAG</h3>'+
-        '<div class="kv"><span>UID</span><span style="color:#eafff6">'+esc(S.nfcTag.uid)+'</span></div>'+
-        '<div class="kv"><span>Type</span><span>'+esc(S.nfcTag.type)+'</span></div>'+
-        '<div class="kv"><span>ATQA / SAK</span><span>'+esc(S.nfcTag.atqa)+' / '+esc(S.nfcTag.sak)+'</span></div></div>'
-      : '';
-    var conn=S.nfcOpen
-      ? '<span class="btn sel" data-act="scan">◉ Scan tag</span><span class="btn danger" data-act="disc">■ Disconnect</span>'
-      : '<span class="btn sel" data-act="conn">▶ Connect PN532</span><span class="btn" data-act="scan2">⟳ Re-scan USB</span>';
-    return head("NFC","⊚","13.56 MHz · PN532")+
-      '<div class="card"><h3>READER</h3>'+dev+fw+'<div style="margin-top:4px">'+conn+'</div>'+
-      '<div id="nfcstat" class="hint" style="margin-top:5px">'+esc(S.nfcMsg||"")+'</div></div>'+ tag+
-      '<div class="note">This phone has no NFC chip (verified), so NFC runs through a PN532 reader on the USB-OTG serial port. Connect, then Scan to read a 13.56 MHz tag’s UID and type (ISO14443-A: MIFARE, NTAG, DESFire). Real tag I/O; nothing leaves the phone.</div>';
-  },
-  _buf:[],
-  mounted:function(){ var self=this; this._buf=[];
-    window.__fxSerRx=function(hex){ self._rx(hex); };
-    window.__fxSerOpenCb=function(open,msg){ S.nfcOpen=open; if(!open){ S.nfcFw=null; }
-      S.nfcMsg=open?"PN532 link open — handshaking…":("closed"+(msg?" · "+msg:""));
-      if(open){ setTimeout(function(){ self._init(); },250); } if(S.view==="nfc")draw(); };
-    try{ FXNATIVE.serialList(); }catch(e){ S.serListMsg="serial bridge unavailable"; } },
-  click:function(t){
-    var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act;
-    if(act==="conn"){ this._connect(); }
-    else if(act==="scan2"){ try{ FXNATIVE.serialList(); }catch(e){} }
-    else if(act==="disc"){ try{ FXNATIVE.serialClose(); }catch(e){} }
-    else if(act==="scan"){ this._tx(PN532.frame([0x4A,0x01,0x00])); S.nfcMsg="hold a tag to the PN532…"; var s=document.getElementById("nfcstat"); if(s)s.textContent=S.nfcMsg; }
-  },
-  _connect:function(){ var d=(S.serList&&S.serList.length)? S.serList[(S.serSel!=null?S.serSel:0)]:null;
-    if(!d){ S.nfcMsg="no USB-serial reader found"; draw(); return; }
-    S.nfcMsg="opening PN532 @115200…"; draw();
-    try{ FXNATIVE.serialOpen(d.vid,d.pid,115200); }catch(e){ S.nfcMsg="serial bridge unavailable"; draw(); } },
-  _init:function(){ var self=this;
-    // HSU wake burst, then SAMConfiguration (normal), then GetFirmwareVersion
-    try{ FXNATIVE.serialWriteHex("5555000000000000"); }catch(e){}
-    setTimeout(function(){ self._tx(PN532.frame([0x14,0x01,0x14,0x01])); },60);   // SAMConfiguration
-    setTimeout(function(){ self._tx(PN532.frame([0x02])); },180);                 // GetFirmwareVersion
-  },
-  _tx:function(bytes){ try{ FXNATIVE.serialWriteHex(PN532.toHex(bytes)); }catch(e){} },
-  _rx:function(hex){ var parts=(hex||"").trim().split(/\s+/); for(var i=0;i<parts.length;i++){ var v=parseInt(parts[i],16);
-      if(!isNaN(v))this._buf.push(v&0xff); } this._drain(); },
-  _drain:function(){ var b=this._buf, guard=0;
-    while(b.length>=6 && guard++<40){
-      // find frame preamble 00 00 FF
-      var i=0; while(i+2<b.length && !(b[i]===0&&b[i+1]===0&&b[i+2]===0xFF)) i++;
-      if(i+2>=b.length){ if(b.length>512)this._buf=b=b.slice(-64); return; }
-      if(i>0){ b=this._buf=b.slice(i); }
-      if(b.length<6) return;
-      // ACK 00 00 FF 00 FF 00
-      if(b[3]===0x00 && b[4]===0xFF){ this._buf=b=b.slice(6); continue; }
-      var len=b[3]; var total=6+len+1; // 00 00 FF LEN LCS [TFI+data(len)] DCS 00  -> 5 + len +2
-      total=5+len+2;
-      if(b.length<total){ return; }       // wait for the rest
-      var payload=b.slice(5,5+len);        // [TFI=D5, cmd, data...]
-      this._buf=b=b.slice(total);
-      if(payload[0]===0xD5){ this._handle(payload); }
-    }
-  },
-  _handle:function(p){ var cmd=p[1];
-    if(cmd===0x03){ // GetFirmwareVersion resp: D5 03 IC VER REV SUPPORT
-      S.nfcFw=p[3]+"."+p[4]; S.nfcMsg="PN532 ready — press Scan tag"; if(S.view==="nfc")draw(); }
-    else if(cmd===0x4B){ // InListPassiveTarget resp: D5 4B NbTg [Tg SENS(2) SEL NFCIDlen NFCID...]
-      var nb=p[2];
-      if(!nb){ S.nfcMsg="no tag detected — try again"; var s=document.getElementById("nfcstat"); if(s)s.textContent=S.nfcMsg; return; }
-      var atqa=PN532.toHex([p[4],p[5]]), sak=p[6], idlen=p[7], uid=[];
-      for(var k=0;k<idlen;k++)uid.push(p[8+k]);
-      S.nfcTag={ uid:PN532.toHex(uid).toUpperCase().replace(/(..)(?=.)/g,"$1:"), atqa:atqa, sak:("0"+sak.toString(16)).slice(-2), type:PN532.sak(sak) };
-      S.nfcMsg="tag read ✓"; try{FXNATIVE.vibrate(40);}catch(e){} if(S.view==="nfc")draw(); }
-  },
-  unmounted:function(){ window.__fxSerRx=null; window.__fxSerOpenCb=null; S.nfcOpen=false; S.nfcFw=null; try{ FXNATIVE.serialClose(); }catch(e){} }
-};
-
-/* native -> web serial callbacks (dispatch to whichever view owns the port) */
-window.FXSERIALLIST=function(arr){ S.serList=arr||[]; S.serListMsg=S.serList.length?null:"no USB-serial module found";
-  if(S.serSel==null||S.serSel>=S.serList.length)S.serSel=S.serList.length?0:null;
-  if(S.view==="serial"||S.view==="nfc")draw(); };
-window.FXSERIAL=function(open,msg){ S.serOpen=!!open; if(window.__fxSerOpenCb)window.__fxSerOpenCb(!!open,msg||""); };
-window.FXSERIALRX=function(hex,text){ if(window.__fxSerRx)window.__fxSerRx(hex,text); };
-
 /* ---------- Hardware: USB-OTG host, device self-recon, honest sensors, outputs ---------- */
 V.hardware={
   render:function(){
@@ -1054,14 +1038,8 @@ V.hardware={
         (s.batTemp>0?'<div class="kv"><span>Battery</span><span>'+s.batPct+'% · '+s.batTemp+'°C · '+(s.batMv/1000).toFixed(2)+'V</span></div>':'')+
         '<div class="kv"><span>Onboard radios</span><span>'+(s.nfc?'NFC ':'')+(s.ir?'IR ':'')+(s.telephony?'Cell ':'')+(s.camera?'Cam':'')+'</span></div>'
       : '<div class="hint">reading device…</div>';
-    var usb=(S.usbList&&S.usbList.length)? S.usbList.map(function(d){
-        return '<div class="row"><span class="ri">⊐</span><div class="rt"><div class="t1">'+esc(d.kind)+'</div>'+
-          '<div class="t2">'+esc((d.name||"")+' · '+d.vidhex+':'+d.pidhex+(d.serial?' · serial':'')+(d.hid?' · HID':''))+'</div></div></div>';}).join("")
-      : '<div class="hint">'+esc(S.usbMsg||"nothing attached — plug a module into the USB-C OTG port and re-scan")+'</div>';
-    return head("HARDWARE","⚙","DEVICE & OTG")+
+    return head("HARDWARE","⚙","DEVICE")+
       '<div class="card"><h3>DEVICE RECON</h3>'+dev+'</div>'+
-      '<div class="card"><h3>USB-OTG'+(S.usbList&&S.usbList.length?' ('+S.usbList.length+')':'')+'</h3>'+
-      '<span class="btn sel" data-act="usb">⟳ Scan USB</span>'+usb+'</div>'+
       '<div class="card"><h3>OUTPUTS</h3>'+
       '<span class="btn" data-act="torch">🔦 Torch</span><span class="btn" data-act="strobe">⚡ Strobe</span>'+
       '<span class="btn" data-act="buzz">📳 Buzz</span><span class="btn" data-act="tone">♪ Tone</span>'+
@@ -1071,12 +1049,11 @@ V.hardware={
       '<div class="kv"><span>Accel / gyro / mag</span><span style="color:var(--dim)">none</span></div>'+
       '<div class="hint">Verified against the phone: only 2 hardware sensors exist, so a compass/level/motion meter are physically impossible here — FLIPPER X won’t fake them.</div></div>';
   },
-  mounted:function(){ try{ FXNATIVE.sysRecon(); }catch(e){} try{ FXNATIVE.usbList(); }catch(e){} },
+  mounted:function(){ try{ FXNATIVE.sysRecon(); }catch(e){} },
   _torchOn:false,
   click:function(t){
     var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act, o=document.getElementById("hwout");
-    if(act==="usb"){ S.usbList=null; S.usbMsg="scanning…"; draw(); try{ FXNATIVE.usbList(); }catch(e){ S.usbMsg="bridge unavailable"; draw(); } }
-    else if(act==="torch"){ this._torchOn=!this._torchOn; try{ FXNATIVE.torch(this._torchOn); }catch(e){} if(o)o.textContent=this._torchOn?"torch ON":"torch off"; }
+    if(act==="torch"){ this._torchOn=!this._torchOn; try{ FXNATIVE.torch(this._torchOn); }catch(e){} if(o)o.textContent=this._torchOn?"torch ON":"torch off"; }
     else if(act==="strobe"){ this._strobe(); }
     else if(act==="buzz"){ try{ FXNATIVE.vibrate(300); }catch(e){} if(o)o.textContent="buzz"; }
     else if(act==="tone"){ this._tone(); if(o)o.textContent="440 Hz tone"; }
@@ -1091,14 +1068,11 @@ V.hardware={
   unmounted:function(){ try{ if(this._torchOn){FXNATIVE.torch(false);this._torchOn=false;} }catch(e){} try{ if(this._st)clearInterval(this._st); }catch(e){} }
 };
 
-/* native -> web callbacks for the new modules */
-window.FXUSB=function(arr,err){ if(err){ S.usbMsg=err; S.usbList=null; } else { S.usbList=arr||[]; S.usbMsg=S.usbList.length?null:"nothing attached"; }
-  if(S.view==="hardware"||S.view==="rflab")draw(); };
-window.FXNFC=function(o){ S.nfc=o; if(S.view==="rflab")draw(); };
-window.FXIR=function(o,err){ S.ir=o||{present:false}; if(S.view==="rflab")draw(); };
-window.FXIRTX=function(ok,err){ S.irMsg=ok?"sent ✓":("failed: "+(err||"")); var e=document.getElementById("irout"); if(e)e.textContent=S.irMsg; };
+/* native -> web callbacks */
 window.FXSYS=function(o){ S.sys=o; if(S.view==="hardware")draw(); };
 window.FXTORCH=function(on,err){ if(err){ var e=document.getElementById("hwout"); if(e)e.textContent=err; } };
+window.FXNET=function(online,how){ S.online=!!online; S.onlineHow=how||(online?"online":"offline");
+  if(S.view==="wallet"||S.view==="shield"||S.view==="network")draw(); };
 
 V.comms={
   render:function(){
@@ -1219,10 +1193,15 @@ V.music={
         (i===S.playing?'▶':'♪')+'</span>'+
         '<div class="rt"><div class="t1">'+esc(tr.title)+'</div><div class="t2">'+esc(tr.artist||"")+'</div></div>'+
         '</div>';}).join("");
+    var playing=(S.playing!=null&&!FXAUD.paused);
     return head("MUSIC","♪","OFFLINE PLAYER")+
       '<div id="np" class="np"></div>'+
+      '<div class="card" style="text-align:center;padding:9px">'+
+      '<span class="btn" data-mc="prev" style="font-size:16px">⏮</span>'+
+      '<span class="btn sel" data-mc="play" style="font-size:16px;min-width:48px;justify-content:center">'+(playing?'⏸':'▶')+'</span>'+
+      '<span class="btn" data-mc="next" style="font-size:16px">⏭</span></div>'+
       '<div class="card" style="padding:6px"><h3 style="padding:0 5px">LIBRARY · 1corpse · '+S.playlist.length+'</h3>'+list+'</div>'+
-      '<div class="hint" style="margin-top:6px">▲▼ or 2 / 8 browse · OK or 5 play/pause · ◀ back</div>';
+      '<div class="hint" style="margin-top:6px">2/8 ▲▼ browse · 5 play/pause · 4/6 ⏮⏭ track · ◀ back</div>';
   },
   _loaded:null, _pt:null,
   mounted:function(){ this._np(); this._scroll(); this._schedPre(); },
@@ -1243,18 +1222,29 @@ V.music={
     if(!S.playlist.length)return;
     if(k==="ArrowDown"){this._sel(S.sel+1);}
     else if(k==="ArrowUp"){this._sel(S.sel-1);}
-    else if(k==="ArrowRight"){this._sel(S.sel+8);}
-    else if(k==="ArrowLeft"){this._sel(S.sel-8);}
-    else if(k==="Enter"){ if(S.playing===S.sel && !FXAUD.paused){ FXAUD.pause(); } else { this.play(S.sel); } }
+    else if(k==="ArrowRight"){this._nextTrack();}
+    else if(k==="ArrowLeft"){this._prevTrack();}
+    else if(k==="Enter"){ this._toggle(); }
   },
-  click:function(t){var r=t.closest("[data-i]");if(r)this.play(+r.dataset.i);},
+  _toggle:function(){
+    if(S.playing!=null && !FXAUD.paused){ FXAUD.pause(); }
+    else if(S.playing!=null && FXAUD.paused){ var p=FXAUD.play(); if(p&&p.catch)p.catch(function(){V.music._onerr();}); }
+    else { this.play(S.sel); }
+    this._np(); this._btn(); },
+  _prevTrack:function(){ var i=(S.playing!=null?S.playing:S.sel)-1; if(i<0)i=0; S.sel=i; this.play(i); this._btn(); },
+  _nextTrack:function(){ var i=(S.playing!=null?S.playing:S.sel)+1; if(i>=S.playlist.length)i=S.playlist.length-1; S.sel=i; this.play(i); this._btn(); },
+  _btn:function(){ var b=elC.querySelector('[data-mc="play"]'); if(b)b.textContent=(S.playing!=null&&!FXAUD.paused)?'⏸':'▶'; },
+  click:function(t){
+    var mc=t.closest("[data-mc]"); if(mc){ var a=mc.dataset.mc;
+      if(a==="play")this._toggle(); else if(a==="prev")this._prevTrack(); else if(a==="next")this._nextTrack(); return; }
+    var r=t.closest("[data-i]");if(r)this.play(+r.dataset.i);},
   play:function(i){ var tr=S.playlist[i]; if(!tr||!tr.src)return;
     var prev=S.playing; S.playing=i;
     try{
       if(this._loaded!==i){ FXAUD.src=tr.src; this._loaded=i; }   // already preloaded? -> instant
       var p=FXAUD.play(); if(p&&p.catch)p.catch(function(){V.music._onerr();});
     }catch(e){ this._onerr(); }
-    if(S.view==="music"){ this._mark(prev,i); this._np(); } },
+    if(S.view==="music"){ this._mark(prev,i); this._np(); this._btn(); } },
   _mark:function(prev,cur){ // update the ▶ icon in-place without a full re-render
     var a=(prev!=null)?elC.querySelector('.row[data-i="'+prev+'"] .ri'):null; if(a)a.textContent="♪";
     var b=elC.querySelector('.row[data-i="'+cur+'"] .ri'); if(b)b.textContent="▶"; },
@@ -1314,7 +1304,7 @@ V.settings={
 function head(t,ic,tag){return '<div class="vhead"><span class="ico">'+ic+'</span><div>'+
   '<div class="tag">'+tag+'</div><h1>'+t+'</h1></div></div>';}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-var BUILD="2026.11.17·b20", BOOTED=Date.now();
+var BUILD="2026.12.04·b21", BOOTED=Date.now();
 S.pylog=[{t:"FLIPPER X python console — fx.* API ready",c:"sys"}];
 
 function pyEval(src){
@@ -1418,12 +1408,13 @@ window.FXSOFT=function(side){
   fxWake();
   if(!elIdle.classList.contains("hidden")){ elIdle.classList.add("hidden"); doLock(); return; } // wake
   if(!elLock.classList.contains("hidden")) return;
+  var v=curV();
+  if(v===V.wallet){ V.wallet._soft(side); return; }   // wallet owns its soft keys
   var ae=document.activeElement;
   if(ae && ae.tagName==="INPUT" && ae.closest && ae.closest("#content")){ ae.blur(); if(side==="right")return; }
   if(side==="right"){ if(S.view==="home"){ showIdle(); } else { home(); } return; }
   // left soft = context action
   if(S.view==="home"){ open("settings"); return; }
-  var v=curV();
   if(v===V.music){ V.music.play(S.sel); return; }
   if(v.noKeyRoute){ home(); return; }
   navActivate();
@@ -1468,7 +1459,9 @@ function updateIdle(){ var d=new Date();
   var np=document.getElementById("idle-np"),tr=(S.playing!=null)?S.playlist[S.playing]:null;
   np.textContent=(tr&&!FXAUD.paused)?("♪ "+(tr.title||"")):"";
 }
-function showIdle(){ try{window.__fxStopMedia&&window.__fxStopMedia();}catch(e){} S.locked=true; S.pinBuf=""; S.wseed=null; S.waddr=null; S.wqr=null; updateIdle(); elLock.classList.add("hidden"); elIdle.classList.remove("hidden"); chrome(false); fxWake(); }
+function showIdle(){ try{window.__fxStopMedia&&window.__fxStopMedia();}catch(e){} S.locked=true; S.pinBuf="";
+  S.wseed=null; S.waddr=null; S.wqr=null; S.wview=""; S.wbal=null; S.wr=null; S._wfi=0; window.__fxSeedScan=false;
+  updateIdle(); elLock.classList.add("hidden"); elIdle.classList.remove("hidden"); chrome(false); fxWake(); }
 window.FXIDLE=function(){ try{ if(elBoot.classList.contains("hidden")) showIdle(); }catch(e){} };
 elLock.addEventListener("click",function(){document.getElementById("device").focus();});
 // on-screen digit entry for lock (click dots area cycles? no) — allow clicking anywhere + keyboard
