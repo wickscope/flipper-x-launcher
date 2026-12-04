@@ -358,13 +358,15 @@ function paintRadios(){
 /* ---------- home modules ---------- */
 var MODS=[
   {id:"wallet",  nm:"Wallet",   ic:"₿"},
-  {id:"shield",  nm:"Shield",   ic:"⬡"},
-  {id:"network", nm:"Radio",    ic:"≋"},
+  {id:"auth",    nm:"Auth",     ic:"⧗"},
+  {id:"net",     nm:"Net",      ic:"≫"},
   {id:"scanner", nm:"Scanner",  ic:"⌖"},
+  {id:"network", nm:"Radio",    ic:"≋"},
   {id:"toolkit", nm:"Toolkit",  ic:"⚒"},
+  {id:"shield",  nm:"Shield",   ic:"⬡"},
+  {id:"music",   nm:"Music",    ic:"♪"},
   {id:"terminal",nm:"Terminal", ic:"▮"},
   {id:"hardware",nm:"Hardware", ic:"⚙"},
-  {id:"music",   nm:"Music",    ic:"♪"},
 ];
 
 /* ---------- views ---------- */
@@ -568,6 +570,40 @@ function fxDeriveAll(mn){
   o.sol=E.encodeBase58(nacl.sign.keyPair.fromSeed(n.key).publicKey);
   return o;
 }
+
+/* ===== TOTP (RFC 6238) for the Authenticator — verified against the RFC test vectors ===== */
+function fxSha1(bytes){ var rotl=function(n,s){return (n<<s)|(n>>>(32-s));};
+  var H0=0x67452301,H1=0xEFCDAB89,H2=0x98BADCFE,H3=0x10325476,H4=0xC3D2E1F0;
+  var l=bytes.length,w2=bytes.slice();w2.push(0x80);while(w2.length%64!=56)w2.push(0);
+  var bl=l*8;for(var i=7;i>=0;i--)w2.push(Math.floor(bl/Math.pow(2,i*8))&0xff);
+  for(var o=0;o<w2.length;o+=64){var w=[];for(var i=0;i<16;i++)w[i]=(w2[o+i*4]<<24)|(w2[o+i*4+1]<<16)|(w2[o+i*4+2]<<8)|(w2[o+i*4+3]);
+    for(var i=16;i<80;i++)w[i]=rotl(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);
+    var a=H0,b=H1,c=H2,d=H3,e=H4;for(var i=0;i<80;i++){var f,k;
+      if(i<20){f=(b&c)|((~b)&d);k=0x5A827999;}else if(i<40){f=b^c^d;k=0x6ED9EBA1;}
+      else if(i<60){f=(b&c)|(b&d)|(c&d);k=0x8F1BBCDC;}else{f=b^c^d;k=0xCA62C1D6;}
+      var t=(rotl(a,5)+f+e+k+w[i])|0;e=d;d=c;c=rotl(b,30);b=a;a=t;}
+    H0=(H0+a)|0;H1=(H1+b)|0;H2=(H2+c)|0;H3=(H3+d)|0;H4=(H4+e)|0;}
+  var out=[];[H0,H1,H2,H3,H4].forEach(function(h){out.push((h>>>24)&0xff,(h>>>16)&0xff,(h>>>8)&0xff,h&0xff);});return out;}
+function fxHmacSha1(key,msg){ if(key.length>64)key=fxSha1(key);var k=key.slice();while(k.length<64)k.push(0);
+  var ip=[],op=[];for(var i=0;i<64;i++){ip.push(k[i]^0x36);op.push(k[i]^0x5c);}
+  return fxSha1(op.concat(fxSha1(ip.concat(msg))));}
+function fxB32dec(s){ s=String(s).replace(/=+$/,"").replace(/\s/g,"").toUpperCase();
+  var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",bits=0,val=0,out=[];
+  for(var i=0;i<s.length;i++){var idx=A.indexOf(s[i]);if(idx<0)continue;val=(val<<5)|idx;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&0xff);bits-=8;}}return out;}
+function fxTotp(secB32,period,digits,t){ period=period||30;digits=digits||6;t=(t==null?Math.floor(Date.now()/1000):t);
+  var ctr=Math.floor(t/period),msg=[];for(var i=7;i>=0;i--){msg[i]=ctr&0xff;ctr=Math.floor(ctr/256);}
+  var h=fxHmacSha1(fxB32dec(secB32),msg),off=h[19]&0xf;
+  var bin=((h[off]&0x7f)<<24)|((h[off+1]&0xff)<<16)|((h[off+2]&0xff)<<8)|(h[off+3]&0xff);
+  var c=(bin%Math.pow(10,digits)).toString();while(c.length<digits)c="0"+c;return c;}
+function fxParseOtpauth(uri){ // otpauth://totp/Label?secret=...&issuer=...&digits=&period=
+  try{ var m=String(uri).match(/^otpauth:\/\/totp\/([^?]*)\?(.*)$/i); if(!m)return null;
+    var label=decodeURIComponent(m[1]||""), q={}; m[2].split("&").forEach(function(kv){var p=kv.split("=");q[p[0].toLowerCase()]=decodeURIComponent(p[1]||"");});
+    if(!q.secret)return null;
+    var issuer=q.issuer||(label.indexOf(":")>0?label.split(":")[0]:"");
+    var name=label.indexOf(":")>0?label.split(":").slice(1).join(":"):label;
+    return { secret:q.secret.replace(/\s/g,"").toUpperCase(), issuer:issuer, name:name||label||"account",
+      digits:+(q.digits||6), period:+(q.period||30) };
+  }catch(e){ return null; } }
 
 /* ---------- Wallet: offline BIP39 cold-storage seed generator ---------- */
 /* ---------- Wallet: multi-chain restore / receive / balances (like a Ledger) ---------- */
@@ -940,7 +976,8 @@ V.scanner={
   render:function(){
     var t=this._tab;
     var tabs='<div style="line-height:2">'+
-      '<span class="btn'+(t==="cam"?' sel':'')+'" data-tab="cam">⌖ Camera</span>'+
+      '<span class="btn'+(t==="cam"?' sel':'')+'" data-tab="cam">⌖ Scan</span>'+
+      '<span class="btn'+(t==="make"?' sel':'')+'" data-tab="make">▦ Make QR</span>'+
       '<span class="btn'+(t==="audio"?' sel':'')+'" data-tab="audio">≋ Spectrum</span></div>';
     if(t==="cam"){
       return head("SCANNER","⌖","OPTICAL")+tabs+
@@ -949,6 +986,15 @@ V.scanner={
         '<span class="btn sel" data-act="camstart">▶ Start camera</span><span class="btn" data-act="camstop">■ Stop</span>'+
         (S.scanRes?'<span class="btn" data-act="camcopy">⧉ Copy</span>':'')+'</div>'+
         '<div class="note">Decodes QR + common barcodes entirely on-device. Nothing is uploaded. The camera light stays off until you press Start and shuts off when you leave.</div>';
+    }
+    if(t==="make"){
+      var qr=S.qrmakeText? '<div style="text-align:center;margin:8px 0"><div style="background:#fff;padding:8px;display:inline-block;border-radius:6px">'+(window.qrcode?fxQrSvg(S.qrmakeText):'<div class="hint">loading…</div>')+'</div><div class="t2" style="word-break:break-all;margin-top:5px">'+esc(S.qrmakeText)+'</div></div>':'';
+      var wbtns=(S.waddr)? '<div style="line-height:2"><span class="hint">wallet address → QR: </span>'+
+        ['btcSeg','eth','xrp','sol'].map(function(k){var lbl={btcSeg:'BTC',eth:'ETH',xrp:'XRP',sol:'SOL'}[k]; return S.waddr[k]?'<span class="btn" data-act="qra:'+k+'">'+lbl+'</span>':'';}).join("")+'</div>':'';
+      return head("QR STUDIO","▦","MAKE QR")+tabs+
+        '<div class="card"><h3>TEXT / URL / anything</h3><input class="inp" id="qrin" placeholder="type text or a URL" autocomplete="off">'+
+        '<span class="btn sel" data-act="qrgen">▦ Generate</span>'+wbtns+ qr+'</div>'+
+        '<div class="note">Generates a QR on-device for any text, URL, or one of your wallet receive addresses — hand someone your address or a link without typing it on their end.</div>';
     }
     return head("SCANNER","≋","RF / AUDIO")+tabs+
       '<div class="card" style="padding:7px"><canvas id="spcv" style="width:100%;height:120px;background:#000;border-radius:6px;display:block"></canvas>'+
@@ -959,13 +1005,17 @@ V.scanner={
   mounted:function(){ /* don’t auto-start hardware; wait for the button (heat) */ this._paintIdle(); },
   _paintIdle:function(){ /* nothing live until Start */ },
   click:function(t){
-    var tb=t.closest("[data-tab]"); if(tb){ window.__fxStopMedia(); this._tab=tb.dataset.tab; S._navIdx=0; draw(); return; }
+    var tb=t.closest("[data-tab]"); if(tb){ window.__fxStopMedia(); this._tab=tb.dataset.tab; S._navIdx=0;
+      if(this._tab==="make"&&!window.qrcode){ fxLoadLibs(function(){ if(S.view==="scanner")draw(); }); }
+      draw(); return; }
     var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act;
     if(act==="camstart"){ this._startCam(); }
     else if(act==="camstop"){ window.__fxStopMedia(); S.spMsg=null; }
     else if(act==="camcopy"){ try{navigator.clipboard&&navigator.clipboard.writeText(S.scanRes||"");}catch(e){} }
     else if(act==="spstart"){ this._startAudio(); }
     else if(act==="spstop"){ window.__fxStopMedia(); }
+    else if(act==="qrgen"){ var i=document.getElementById("qrin"); S.qrmakeText=(i&&i.value)||""; if(!window.qrcode){ fxLoadLibs(function(){ if(S.view==="scanner")draw(); }); } else draw(); }
+    else if(act.indexOf("qra:")===0){ var k=act.slice(4); S.qrmakeText=(S.waddr&&S.waddr[k])||""; if(!window.qrcode){ fxLoadLibs(function(){ if(S.view==="scanner")draw(); }); } else draw(); }
   },
   _startCam:function(){
     window.__fxStopMedia();
@@ -991,6 +1041,9 @@ V.scanner={
     }).catch(function(e){ var o=document.getElementById("scanout"); if(o)o.textContent="camera error: "+e.message; });
   },
   _hit:function(v){ if(!v||v===S.scanRes)return; S.scanRes=v; try{FXNATIVE.vibrate(40);}catch(e){}
+    if(window.__fxAuthScan){ // an otpauth:// 2FA QR for the authenticator
+      if(/^otpauth:\/\//i.test(String(v)) && window.FXADDOTP(v)){ window.__fxAuthScan=false; window.__fxStopMedia(); open("auth"); return; }
+      var oa=document.getElementById("scanout"); if(oa)oa.textContent="not a 2FA (otpauth) QR"; return; }
     if(window.__fxSeedScan){ // a QR seed phrase for the wallet
       var words=String(v).toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).filter(function(w){return BIP39WORDS.indexOf(w)>=0;});
       if(words.length===12||words.length===24){ window.__fxSeedScan=false; window.__fxStopMedia();
@@ -1073,6 +1126,82 @@ window.FXSYS=function(o){ S.sys=o; if(S.view==="hardware")draw(); };
 window.FXTORCH=function(on,err){ if(err){ var e=document.getElementById("hwout"); if(e)e.textContent=err; } };
 window.FXNET=function(online,how){ S.online=!!online; S.onlineHow=how||(online?"online":"offline");
   if(S.view==="wallet"||S.view==="shield"||S.view==="network")draw(); };
+
+/* ---------- Authenticator: offline TOTP 2FA (add by scanning the site's QR) ---------- */
+V.auth={
+  render:function(){
+    if(!S.totp)S.totp=LS.get("totp",[]);
+    var accts=S.totp;
+    var list=accts.length? accts.map(function(a,i){
+      return '<div class="card" style="padding:9px"><div class="kv"><span style="color:var(--accent2)">'+esc(a.issuer||a.name||"account")+'</span>'+
+        '<span class="btn danger" data-act="del:'+i+'" style="padding:2px 8px;margin:0">✕</span></div>'+
+        (a.issuer&&a.name?'<div class="t2">'+esc(a.name)+'</div>':'')+
+        '<div class="big totpcode" data-i="'+i+'" style="font-size:30px;letter-spacing:3px;color:#eafff6">••• •••</div>'+
+        '<div style="height:3px;background:#0a2a20;border-radius:2px;overflow:hidden"><div class="totpbar" data-i="'+i+'" style="height:3px;background:var(--accent);width:100%"></div></div></div>';
+    }).join("") : '<div class="card"><div class="hint">No accounts yet. When a site offers "authenticator app" 2FA it shows a QR — scan it here and FLIPPER X becomes your 2FA token, fully offline.</div></div>';
+    return head("AUTHENTICATOR","⧗","2FA · TOTP")+ list+
+      '<div class="card"><span class="btn sel" data-act="addqr">📷 Scan 2FA QR</span>'+
+      '<span class="btn" data-act="addman">⌨ Enter secret</span></div>'+
+      (S.authAdd?'<div class="card"><h3>SECRET (base32)</h3><input class="inp" id="authsec" placeholder="e.g. JBSWY3DPEHPK3PXP" autocapitalize="characters" autocomplete="off">'+
+        '<input class="inp" id="authname" placeholder="label e.g. GitHub" autocomplete="off">'+
+        '<span class="btn sel" data-act="savekey">✓ Save</span></div>':'')+
+      '<div class="note">Codes are computed on-device (RFC 6238, verified) — nothing is sent. Secrets live on this phone; keep it PIN-locked. Wrong clock = wrong codes, so keep the time correct.</div>';
+  },
+  mounted:function(){ var self=this; this._paint(); if(this._t)clearInterval(this._t);
+    this._t=setInterval(function(){ if(S.view==="auth")self._paint(); },1000); },
+  unmounted:function(){ if(this._t)clearInterval(this._t); this._t=null; },
+  _paint:function(){ var now=Math.floor(Date.now()/1000); (S.totp||[]).forEach(function(a,i){
+    var el=elC.querySelector('.totpcode[data-i="'+i+'"]'); if(el){ try{ var c=fxTotp(a.secret,a.period,a.digits,now);
+      el.textContent=c.length===6?(c.slice(0,3)+" "+c.slice(3)):c; }catch(e){ el.textContent="bad secret"; } }
+    var bar=elC.querySelector('.totpbar[data-i="'+i+'"]'); if(bar){ var p=a.period||30,left=p-(now%p);
+      bar.style.width=Math.round(left/p*100)+"%"; bar.style.background=left<=5?"var(--danger)":"var(--accent)"; } }); },
+  click:function(t){ var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act;
+    if(act==="addqr"){ window.__fxAuthScan=true; open("scanner"); return; }
+    if(act==="addman"){ S.authAdd=!S.authAdd; draw(); return; }
+    if(act==="savekey"){ var s=document.getElementById("authsec"),n=document.getElementById("authname");
+      var sec=(s&&s.value||"").replace(/\s/g,"").toUpperCase(); if(!sec)return;
+      if(!S.totp)S.totp=[]; S.totp.push({secret:sec,issuer:"",name:(n&&n.value||"account"),digits:6,period:30});
+      S.authAdd=false; LS.set("totp",S.totp); draw(); return; }
+    if(act.indexOf("del:")===0){ if(confirm&&!confirm("Remove this 2FA account?"))return; S.totp.splice(+act.slice(4),1); LS.set("totp",S.totp); draw(); return; }
+  }
+};
+/* called by the scanner when it decodes an otpauth:// QR */
+window.FXADDOTP=function(uri){ var o=fxParseOtpauth(uri); if(!o)return false;
+  if(!S.totp)S.totp=LS.get("totp",[]); S.totp.push(o); LS.set("totp",S.totp); return true; };
+
+/* ---------- Net Recon: real internet tools over Wi-Fi ---------- */
+V.net={
+  render:function(){
+    var c=S.netinfo;
+    var conn=c? '<div class="kv"><span>Public IP</span><span style="color:#eafff6">'+esc(c.ip||"—")+'</span></div>'+
+        (c.org?'<div class="kv"><span>ISP / Org</span><span>'+esc(c.org)+'</span></div>':'')+
+        (c.city||c.country?'<div class="kv"><span>Location</span><span>'+esc([c.city,c.region,c.country].filter(Boolean).join(", "))+'</span></div>':'')+
+        (c.asn?'<div class="kv"><span>ASN</span><span>'+esc(c.asn)+'</span></div>':'')
+      : '<div class="hint">'+(S.netLoading?"looking up…":(S.online?"tap to look up":"offline — connect Wi-Fi in Shield"))+'</div>';
+    return head("NET RECON","≫","INTERNET")+
+      '<div class="card"><h3>MY CONNECTION</h3>'+conn+'<span class="btn sel" data-act="myip">⟳ Look up my connection</span></div>'+
+      '<div class="card"><h3>DNS (over HTTPS)</h3><input class="inp" id="dnsq" placeholder="domain e.g. github.com" autocomplete="off">'+
+      '<span class="btn" data-act="dnsA">A</span><span class="btn" data-act="dnsAAAA">AAAA</span><span class="btn" data-act="dnsMX">MX</span><span class="btn" data-act="dnsTXT">TXT</span>'+
+      (S.dnsres?'<div class="hint" style="white-space:pre-wrap;color:var(--accent2);margin-top:5px">'+esc(S.dnsres)+'</div>':'')+'</div>'+
+      '<div class="card"><h3>HOST CHECK</h3><input class="inp" id="hostq" placeholder="example.com" autocomplete="off">'+
+      '<span class="btn" data-act="hostup">▸ Reachable?</span>'+(S.hostres?'<div class="hint" style="white-space:pre-wrap;margin-top:5px">'+esc(S.hostres)+'</div>':'')+'</div>'+
+      '<div class="note">Live recon over your Wi-Fi: your public IP/ISP/geo, DNS-over-HTTPS (Cloudflare 1.1.1.1), and host reachability. Read-only; your addresses/keys are never involved.</div>';
+  },
+  mounted:function(){ try{ FXNATIVE.netStatus(); }catch(e){} },
+  click:function(t){ var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act;
+    if(act==="myip"){ S.netLoading=true; S.netinfo=null; draw();
+      fetch("https://ipapi.co/json/").then(function(r){return r.json();}).then(function(j){
+        S.netinfo={ip:j.ip,org:j.org,city:j.city,region:j.region,country:j.country_name,asn:j.asn}; S.netLoading=false; if(S.view==="net")draw();
+      }).catch(function(){ fetch("https://api.ipify.org?format=json").then(function(r){return r.json();}).then(function(j){ S.netinfo={ip:j.ip}; S.netLoading=false; if(S.view==="net")draw(); })
+        .catch(function(){ S.netinfo={ip:"lookup failed — are you online?"}; S.netLoading=false; if(S.view==="net")draw(); }); }); return; }
+    if(act.indexOf("dns")===0){ var ty=act.slice(3),q=(document.getElementById("dnsq")||{}).value; if(!q)return; S.dnsres="…"; draw();
+      fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(q)+"&type="+ty,{headers:{accept:"application/dns-json"}}).then(function(r){return r.json();}).then(function(j){
+        S.dnsres=ty+" "+q+":\n"+((j.Answer||[]).map(function(x){return "  "+x.data;}).join("\n")||"(none)"); if(S.view==="net")draw(); }).catch(function(){ S.dnsres="lookup failed"; if(S.view==="net")draw(); }); return; }
+    if(act==="hostup"){ var h=(document.getElementById("hostq")||{}).value; if(!h)return; var url=/^https?:\/\//.test(h)?h:("https://"+h); S.hostres="checking…"; draw();
+      var t0=Date.now(); fetch(url,{method:"GET"}).then(function(r){ S.hostres="● responded · HTTP "+r.status+" · "+(Date.now()-t0)+"ms"; if(S.view==="net")draw(); })
+        .catch(function(){ S.hostres="○ no readable response in "+(Date.now()-t0)+"ms (host may block cross-origin, or be down)"; if(S.view==="net")draw(); }); return; }
+  }
+};
 
 V.comms={
   render:function(){
@@ -1304,7 +1433,7 @@ V.settings={
 function head(t,ic,tag){return '<div class="vhead"><span class="ico">'+ic+'</span><div>'+
   '<div class="tag">'+tag+'</div><h1>'+t+'</h1></div></div>';}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-var BUILD="2026.12.04·b21", BOOTED=Date.now();
+var BUILD="2026.12.04·b22", BOOTED=Date.now();
 S.pylog=[{t:"FLIPPER X python console — fx.* API ready",c:"sys"}];
 
 function pyEval(src){
