@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>FLIPPER X</title>
+<title>miniMEG</title>
 <style>
 :root{
   --bg:#060d0b; --panel:#0b1613; --panel2:#0e1d18; --line:#1b3a30;
@@ -114,44 +114,24 @@ input.inp.focus,input.focus{border-color:var(--accent)!important;box-shadow:0 0 
 .blink{animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 .hidden{display:none!important}
-.scan{height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:2px 0 10px;opacity:.5;
-  background-size:180px 2px;animation:scanmove 2.4s linear infinite}
+.scan{height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:2px 0 10px;opacity:.4}
 
-/* ---- quantum / futuristic ambient motion ---- */
-#qfx{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.9}
-#statusbar{position:relative;z-index:3;background:rgba(7,17,14,.72)}
+/* ---- static backdrop (no animation — MT6739 perf) ---- */
+#qfx{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.8}
+#statusbar{position:relative;z-index:3;background:rgba(7,17,14,.85)}
 #content{position:relative;z-index:2}
-#softkeys{position:relative;z-index:3;background:rgba(7,17,14,.72)}
-.card,.tile,.row{background:rgba(11,22,18,.80);backdrop-filter:none}
-.tile.sel{background:rgba(16,37,29,.92)} .row.sel{background:rgba(16,37,29,.9)}
-.overlay{background:rgba(6,13,11,.66)}
-.overlay#boot,.overlay#lock{background:rgba(6,13,11,.55)}
-.overlay#idle{background:rgba(6,13,11,.48)}
-/* ---- cobra mascot ---- */
+#softkeys{position:relative;z-index:3;background:rgba(7,17,14,.85)}
+.card,.tile,.row{background:rgba(11,22,18,.92)}
+.tile.sel{background:rgba(16,37,29,.96)} .row.sel{background:rgba(16,37,29,.94)}
+.overlay{background:rgba(6,13,11,.82)}
+.overlay#boot,.overlay#lock{background:rgba(6,13,11,.8)}
+.overlay#idle{background:rgba(6,13,11,.72)}
 .cobra-slot{display:flex;justify-content:center;margin-bottom:4px}
-.cobra-svg{width:92px;height:96px;overflow:visible;transform-origin:50% 90%;animation:sway 4.2s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(43,212,138,.35))}
-@keyframes sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
-.cobra-tongue{animation:flick 2.8s ease-in-out infinite}
-@keyframes flick{0%,66%,100%{opacity:0}74%,86%{opacity:1}}
-.cobra-eye{animation:eyeglow 2.2s ease-in-out infinite}
-@keyframes eyeglow{0%,100%{opacity:.7}50%{opacity:1}}
-.cobra-hood{animation:hoodbreath 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 72%}
-@keyframes hoodbreath{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.06)}}
-@keyframes scanmove{0%{background-position:-180px 0}100%{background-position:220px 0}}
-@keyframes glow{0%,100%{text-shadow:0 0 6px rgba(43,212,138,.35)}50%{text-shadow:0 0 15px rgba(43,212,138,.85)}}
-@keyframes flicker{0%,100%{opacity:1}48%{opacity:.82}50%{opacity:.6}52%{opacity:.86}}
-@keyframes rise{0%{transform:translateY(0)}100%{transform:translateY(-3px)}}
-@keyframes underline{0%{background-position:-120px 0}100%{background-position:180px 0}}
-.brandbig{animation:glow 3s ease-in-out infinite}
-.vhead h1{animation:glow 4.5s ease-in-out infinite}
+.cobra-svg{width:92px;height:96px;overflow:visible;filter:drop-shadow(0 0 5px rgba(43,212,138,.35))}
+.brandbig{text-shadow:0 0 10px rgba(43,212,138,.5)}
 .vhead{position:relative}
 .vhead::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;
-  background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:120px 1px;
-  animation:underline 3s linear infinite;opacity:.7}
-#shieldstat{animation:glow 2.6s ease-in-out infinite}
-.gi{animation:rise 2.8s ease-in-out infinite alternate}
-.shieldmark{animation:glow 2.4s ease-in-out infinite,flicker 6s linear infinite}
-.big{animation:glow 3.4s ease-in-out infinite}
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.6}
 
 /* ===== Summit Flip small-screen fit (240x320 physical / ~272x363 css) ===== */
 @media (max-width:360px){
@@ -214,14 +194,14 @@ input.inp.focus,input.focus{border-color:var(--accent)!important;box-shadow:0 0 
   </div>
   <div id="content"></div>
   <div id="softkeys">
-    <b id="sk-left">MENU</b><span class="mid" id="sk-mid">FLIPPER&nbsp;X</span><b id="sk-right">LOCK</b>
+    <b id="sk-left">MENU</b><span class="mid" id="sk-mid">miniMEG</span><b id="sk-right">LOCK</b>
   </div>
 
   <!-- BOOT -->
   <div class="overlay" id="boot">
     <div id="cobra-boot" class="cobra-slot"></div>
-    <div class="brandbig">FLIPPER&nbsp;X</div>
-    <div class="brandsub">RESEARCH&nbsp;·&nbsp;PRIVACY&nbsp;·&nbsp;OFFLINE</div>
+    <div class="brandbig">miniMEG</div>
+    <div class="brandsub">miniMEGRESEARCH&nbsp;·&nbsp;PRIVACY&nbsp;·&nbsp;OFFLINEnbsp;OSRESEARCH&nbsp;·&nbsp;PRIVACY&nbsp;·&nbsp;OFFLINEnbsp;·RESEARCH&nbsp;·&nbsp;PRIVACY&nbsp;·&nbsp;OFFLINEnbsp;SECURE</div>
     <div class="scan"></div>
     <div class="bootlog" id="bootlog"></div>
   </div>
@@ -229,7 +209,7 @@ input.inp.focus,input.focus{border-color:var(--accent)!important;box-shadow:0 0 
   <!-- LOCK -->
   <div class="overlay hidden" id="lock">
     <div class="shieldmark">⬡</div>
-    <div class="brandbig" style="font-size:22px;letter-spacing:4px">FLIPPER&nbsp;X</div>
+    <div class="brandbig" style="font-size:22px;letter-spacing:4px">miniMEG</div>
     <div class="hint">enter access code</div>
     <div class="pindots" id="pindots"></div>
     <div class="hint" id="lockmsg" style="color:var(--muted)">keypad 0–9 · # clear · default 0000</div>
@@ -246,11 +226,10 @@ input.inp.focus,input.focus{border-color:var(--accent)!important;box-shadow:0 0 
       <span class="radio-off">CELL</span><span class="radio-off">WiFi</span><span class="radio-off">BT</span><span class="radio-off">GPS</span>
     </div>
     <div id="idle-np" class="hint" style="margin-top:16px;min-height:16px;color:var(--accent2)"></div>
-    <div style="position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:10px;color:var(--dim);letter-spacing:2px">⬡ FLIPPER X · open lid / press any key</div>
+    <div style="position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:10px;color:var(--dim);letter-spacing:2px">⬡ miniMEG · open lid / press any key</div>
   </div>
 </div>
 
-<script src="jsqr.js"></script>
 <script>
 "use strict";
 (function(){
@@ -311,15 +290,21 @@ function fxSync(){ try{
   if(window.__fxAnim()){ if(window.__fxStart)window.__fxStart(); }
   else { if(window.__fxStop)window.__fxStop(); }
 }catch(e){} }
-/* activity wakes the motion; after 20s idle it freezes to save heat, and any key springs it back */
+/* activity wakes the motion; after 20s idle it freezes to save heat, and any key springs it back.
+   After 2 min with no key at all, it auto-locks to the cover screen (which wipes every key/seed/
+   vault secret from RAM) — so an unattended phone never sits unlocked on your wallet. */
 function fxWake(){
   fxFrozen=false; fxSync();
   if(fxIdleT)clearTimeout(fxIdleT);
   fxIdleT=setTimeout(function(){ fxFrozen=true; if(window.__fxStop)window.__fxStop(); },20000);
+  if(window.__fxLockT)clearTimeout(window.__fxLockT);
+  window.__fxLockT=setTimeout(function(){ try{
+    if(elBoot.classList.contains("hidden") && elIdle.classList.contains("hidden")) showIdle();
+  }catch(e){} },120000);
 }
 
 /* ---------- cobra mascot (digital brand character) ---------- */
-var COBRA='<svg viewBox="0 0 120 120" class="cobra-svg" xmlns="http://www.w3.org/2000/svg" aria-label="FLIPPER X shark">'+
+var COBRA='<svg viewBox="0 0 120 120" class="cobra-svg" xmlns="http://www.w3.org/2000/svg" aria-label="miniMEG shark">'+
   '<path d="M60,4 L45,30 L75,30 Z" fill="#136b54" stroke="#5dcaa5" stroke-width="1.5" stroke-linejoin="round"/>'+
   '<path d="M26,64 L3,80 L33,84 Z" fill="#136b54" stroke="#5dcaa5" stroke-width="1.5" stroke-linejoin="round"/>'+
   '<path d="M94,64 L117,80 L87,84 Z" fill="#136b54" stroke="#5dcaa5" stroke-width="1.5" stroke-linejoin="round"/>'+
@@ -358,15 +343,14 @@ function paintRadios(){
 /* ---------- home modules ---------- */
 var MODS=[
   {id:"wallet",  nm:"Wallet",   ic:"₿"},
+  {id:"vault",   nm:"Vault",    ic:"▦"},
   {id:"auth",    nm:"Auth",     ic:"⧗"},
+  {id:"shield",  nm:"Shield",   ic:"⬡"},
   {id:"net",     nm:"Net",      ic:"≫"},
   {id:"scanner", nm:"Scanner",  ic:"⌖"},
   {id:"network", nm:"Radio",    ic:"≋"},
   {id:"toolkit", nm:"Toolkit",  ic:"⚒"},
-  {id:"shield",  nm:"Shield",   ic:"⬡"},
   {id:"music",   nm:"Music",    ic:"♪"},
-  {id:"terminal",nm:"Terminal", ic:"▮"},
-  {id:"hardware",nm:"Hardware", ic:"⚙"},
 ];
 
 /* ---------- views ---------- */
@@ -383,7 +367,7 @@ V.home={
     var shieldline=S.shield?'<span style="color:var(--accent)">⬡ TRACKING SHIELD ACTIVE · 0 trackers</span>'
                            :'<span style="color:var(--warn)">⬡ SHIELD OFF</span>';
     return '<div class="vhead"><span class="ico">⬡</span><div><div class="tag">RESEARCH OS</div>'+
-      '<h1>FLIPPER X</h1></div></div>'+
+      '<h1>miniMEG</h1></div></div>'+
       '<div class="card" style="padding:9px 11px"><div class="kv"><span>'+shieldline+'</span>'+
       '<span style="color:var(--dim)">* toggles</span></div></div>'+ g+
       '<div class="hint" style="margin-top:10px">keys <b style="color:var(--accent2)">1–9</b> open · '+
@@ -418,7 +402,7 @@ V.shield={
     return head("SHIELD","⬡","PRIVACY & NET")+
       '<div class="card"><div class="big" style="color:'+(on?'var(--warn)':'var(--accent)')+'">'+
       (on?'ONLINE':'OFFLINE')+'</div>'+
-      '<div class="hint">FLIPPER X stays offline by default. It only reaches the internet when you connect Wi-Fi, and only the <b style="color:var(--accent2)">Wallet</b> uses it — to read balances from public nodes (your addresses only; keys never leave the phone).</div></div>'+
+      '<div class="hint">miniMEG stays offline by default. It only reaches the internet when you connect Wi-Fi, and only the <b style="color:var(--accent2)">Wallet</b> uses it — to read balances from public nodes (your addresses only; keys never leave the phone).</div></div>'+
       '<div class="card"><h3>INTERNET</h3>'+
         '<div class="kv"><span>Status</span><span style="color:'+(on?'var(--accent)':'var(--dim)')+'">'+esc(S.onlineHow||(on?"online":"not connected"))+'</span></div>'+
         '<div class="row" data-tg="__wifi"><span class="ri">≋</span><div class="rt"><div class="t1">Connect / manage Wi-Fi</div><div class="t2">opens the Android Wi-Fi panel</div></div><span class="pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span></div>'+
@@ -427,7 +411,7 @@ V.shield={
         '<div class="row" data-tg="__shade"><span class="ri">▾</span><div class="rt"><div class="t1">Notification shade</div><div class="t2">switch USB mode, see alerts</div></div></div>'+
         '<div class="row" data-tg="__usbset"><span class="ri">⊐</span><div class="rt"><div class="t1">USB / Developer settings</div><div class="t2">set Default USB = File Transfer</div></div></div>'+
         '<div class="row" data-tg="__android"><span class="ri">⚙</span><div class="rt"><div class="t1">Android settings</div></div></div>'+
-        '<div class="hint">FLIPPER X is your home screen — these drop you into Android when you need it, so you’re never locked in.</div></div>'+
+        '<div class="hint">miniMEG is your home screen — these drop you into Android when you need it, so you’re never locked in.</div></div>'+
       '<div class="card"><h3>SENSORS &amp; TRACKING</h3>'+
         tog("Microphone",se.mic)+tog("Camera",se.cam)+tog("GPS / Location",r.gps,true)+tog("Bluetooth",r.bt)+'</div>'+
       '<div class="card"><h3>HARDENING</h3>'+
@@ -450,7 +434,7 @@ V.shield={
 
 /* ---------- terminal ---------- */
 var TERM={
-  banner:function(){return "FLIPPER X shell v1.0  (type 'help')";},
+  banner:function(){return "miniMEG shell v1.0  (type 'help')";},
   run:function(line){
     var a=line.trim().split(/\s+/),cmd=a[0].toLowerCase(),arg=a.slice(1).join(" ");
     var out=[];
@@ -460,10 +444,10 @@ var TERM={
       case"help": p("commands:","sys");
         p("help  sysinfo  shield  net  scan  radios  gps  vault  db  plugins  clear");
         p("echo  date  whoami  ver  uptime  music  wipe  about"); break;
-      case"sysinfo": p("FLIPPER X · Research OS");p("host    : Summit Flip SL006D");
+      case"sysinfo": p("miniMEG · Research OS");p("host    : Summit Flip SL006D");
         p("soc     : MediaTek MT6739 (quad, armv7)");p("os base : Android 12 · 32-bit");
         p("ram     : ~1 GB   storage: 1 TB card"); break;
-      case"ver": p("FLIPPER X 1.0 / build "+BUILD); break;
+      case"ver": p("miniMEG 1.0 / build "+BUILD); break;
       case"whoami": p("operator@flipperx"); break;
       case"date": p(new Date().toString()); break;
       case"uptime": p(Math.floor((Date.now()-BOOTED)/1000)+"s since boot"); break;
@@ -481,7 +465,7 @@ var TERM={
       case"plugins": S.plugins.forEach(function(pl){p(" ["+(pl.on?"x":" ")+"] "+pl.id+"  "+pl.name);}); break;
       case"music": p("playlist: "+S.playlist.length+" track(s) on card."); break;
       case"clear": S.termlog=[]; return [];
-      case"about": p("FLIPPER X — offline research & privacy OS","sys");p("built for the Summit Flip. no google, no tracking."); break;
+      case"about": p("miniMEG — offline research & privacy OS","sys");p("built for the Summit Flip. no google, no tracking."); break;
       case"wipe": p("use Settings→Wipe (requires access code)","err"); break;
       default: p("unknown: "+cmd+"  (try 'help')","err");
     }
@@ -578,6 +562,16 @@ function fxDeriveAll(mn){
   o.sol=E.encodeBase58(nacl.sign.keyPair.fromSeed(n.key).publicKey);
   return o;
 }
+/* ----- send helpers: base58 decode -> bytes, byte->base64, concat ----- */
+var FX_B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function fxB58dec(s){ s=String(s); if(!s)return null; var bytes=[0],i,j;
+  for(i=0;i<s.length;i++){ var c=FX_B58.indexOf(s[i]); if(c<0)return null; var carry=c;
+    for(j=0;j<bytes.length;j++){ carry+=bytes[j]*58; bytes[j]=carry&0xff; carry>>=8; }
+    while(carry){ bytes.push(carry&0xff); carry>>=8; } }
+  for(var k=0;k<s.length&&s[k]==="1";k++) bytes.push(0);
+  return new Uint8Array(bytes.reverse()); }
+function fxBytesB64(u8){ var s=""; for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]); return btoa(s); }
+function fxPushAll(arr,u8){ for(var i=0;i<u8.length;i++)arr.push(u8[i]); }
 
 /* ===== TOTP (RFC 6238) for the Authenticator — verified against the RFC test vectors ===== */
 function fxSha1(bytes){ var rotl=function(n,s){return (n<<s)|(n>>>(32-s));};
@@ -616,12 +610,13 @@ function fxParseOtpauth(uri){ // otpauth://totp/Label?secret=...&issuer=...&digi
 /* ---------- Wallet: offline BIP39 cold-storage seed generator ---------- */
 /* ---------- Wallet: multi-chain restore / receive / balances (like a Ledger) ---------- */
 var CHAINS=[
-  {id:"btc", nm:"Bitcoin",   sym:"BTC", ic:"₿", dec:8,  k:"btcSeg"},
-  {id:"eth", nm:"Ethereum",  sym:"ETH", ic:"Ξ", dec:18, k:"eth"},
-  {id:"bnb", nm:"BNB Chain",  sym:"BNB", ic:"◆", dec:18, k:"bnb"},
-  {id:"xrp", nm:"XRP",        sym:"XRP", ic:"✕", dec:6,  k:"xrp"},
-  {id:"sol", nm:"Solana",     sym:"SOL", ic:"◎", dec:9,  k:"sol"},
+  {id:"btc", nm:"Bitcoin",   sym:"BTC", ic:"₿", dec:8,  k:"btcSeg", cg:"bitcoin"},
+  {id:"eth", nm:"Ethereum",  sym:"ETH", ic:"Ξ", dec:18, k:"eth", cg:"ethereum"},
+  {id:"bnb", nm:"BNB Chain",  sym:"BNB", ic:"◆", dec:18, k:"bnb", cg:"binancecoin"},
+  {id:"xrp", nm:"XRP",        sym:"XRP", ic:"✕", dec:6,  k:"xrp", cg:"ripple"},
+  {id:"sol", nm:"Solana",     sym:"SOL", ic:"◎", dec:9,  k:"sol", cg:"solana"},
 ];
+function fxUsd(n){ n=+n; if(!isFinite(n))return ""; return n>=1?("$"+n.toLocaleString(undefined,{maximumFractionDigits:2})):("$"+n.toFixed(n>=0.01?2:4)); }
 var T9MAP={"2":"abc","3":"def","4":"ghi","5":"jkl","6":"mno","7":"pqrs","8":"tuv","9":"wxyz"};
 var T9W=null;
 function fxT9init(){ if(T9W)return; T9W={}; for(var i=0;i<BIP39WORDS.length;i++){ var w=BIP39WORDS[i],d="";
@@ -634,22 +629,27 @@ function fxT9match(dg){ if(!dg)return []; fxT9init(); var ex=[],lo=[];
 V.wallet={
   noKeyRoute:true,
   _mode:function(){ var v=S.wview||""; if(v==="restore")return "restore"; if(v==="newseed")return "newseed";
+    if(v.indexOf("sent:")===0)return "sent";
+    if(v.indexOf("send:")===0)return "send";
     if(v.indexOf("detail:")===0)return "detail"; if(S.waddr)return "port"; return "welcome"; },
   render:function(){
     var m=this._mode();
     if(m==="welcome") return this._rWelcome();
     if(m==="restore") return this._rRestore();
     if(m==="newseed") return this._rNewSeed();
+    if(m==="sent")    return this._rSent(S.wview.slice(5));
+    if(m==="send")    return S.wconfirm? this._rConfirm(S.wview.slice(5)) : this._rSend(S.wview.slice(5));
     if(m==="detail")  return this._rDetail(S.wview.slice(7));
     return this._rPort();
   },
+  _chain:function(id){ for(var i=0;i<CHAINS.length;i++)if(CHAINS[i].id===id)return CHAINS[i]; return null; },
   _net:function(){ return S.online
     ? '<span class="pill on">● '+esc(S.onlineHow||"online")+'</span>'
     : '<span class="pill warn">○ offline — Refresh opens Wi-Fi</span>'; },
   // ---- welcome ----
   _rWelcome:function(){
     return head("WALLET","₿","MULTI-CHAIN")+
-      '<div class="card"><div class="hint">Restore your own wallets and see them here like a Ledger — <b style="color:var(--accent2)">BTC · ETH · BNB · XRP · SOL</b>. Balances &amp; receive work on-device; sending is next build.</div></div>'+
+      '<div class="card"><div class="hint">Restore your own wallets and see them here like a Ledger — <b style="color:var(--accent2)">BTC · ETH · BNB · XRP · SOL</b>. View, receive &amp; send on-device. Live send: <b style="color:var(--accent)">ETH · BNB · SOL</b> (BTC/XRP: view + receive).</div></div>'+
       '<div class="card"><span class="btn sel" data-wk data-act="restore">▸ Restore wallet (12 / 24 words)</span>'+
       '<span class="btn" data-wk data-act="new24">⚡ Create new wallet</span></div>'+
       '<div class="note">⚠ Hot wallet: on an online phone a seed is convenient but not cold-storage safe. Keep large holdings on your hardware Ledger. Keys are derived in RAM, never stored, never sent — only public addresses leave the phone (to read balances).</div>';
@@ -689,19 +689,23 @@ V.wallet={
   _rPort:function(){
     var self=this;
     var rows=CHAINS.map(function(c,i){
-      var b=S.wbal&&S.wbal[c.id], bt=b? (b.err?'<span style="color:var(--dim)">—</span>':('<span style="color:#eafff6">'+b.amt+'</span> '+c.sym)) : '<span class="hint">tap refresh</span>';
+      var b=S.wbal&&S.wbal[c.id], usd=self._usdOf(c.id);
+      var bt=b? (b.err?'<span style="color:var(--dim)">—</span>':('<div><span style="color:#eafff6">'+b.amt+'</span> '+c.sym+'</div>'+(usd!=null?'<div class="t2" style="text-align:right">'+fxUsd(usd)+'</div>':''))) : '<span class="hint">tap refresh</span>';
       var addr=S.waddr[c.k]||"";
-      return '<div class="row'+(i===(S.wsel||0)?' sel':'')+'" data-wk data-act="open:'+c.id+'"><span class="ri">'+c.ic+'</span>'+
-        '<div class="rt"><div class="t1">'+c.nm+'</div><div class="t2">'+esc(addr.slice(0,10)+"…"+addr.slice(-6))+'</div></div>'+
-        '<span class="rv">'+bt+'</span></div>';
+      return '<div class="row" data-wk data-act="open:'+c.id+'"><span class="ri">'+c.ic+'</span>'+
+        '<div class="rt"><div class="t1">'+c.nm+'</div><div class="t2">'+esc(addr.slice(0,8)+"…"+addr.slice(-5))+'</div></div>'+
+        '<span class="rv" style="text-align:right">'+bt+'</span></div>';
     }).join("");
+    var tot=this._usdTotal();
     return head("WALLET","₿","PORTFOLIO")+
-      '<div style="margin-bottom:7px">'+this._net()+'</div>'+
+      '<div class="card" style="text-align:center;padding:10px"><div class="hint" style="letter-spacing:2px">TOTAL VALUE</div>'+
+      '<div class="big" style="font-size:26px">'+(tot!=null?fxUsd(tot):(S.online?'—':'offline'))+'</div>'+
+      '<div style="margin-top:3px">'+this._net()+'</div></div>'+
       '<div class="card" style="padding:6px">'+rows+'</div>'+
-      '<div class="card"><span class="btn sel" data-wk data-act="refresh">⟳ Refresh balances</span>'+
+      '<div class="card"><span class="btn sel" data-wk data-act="refresh">⟳ Refresh</span>'+
       '<span class="btn" data-wk data-act="restore">+ Restore another</span>'+
-      '<span class="btn danger" data-wk data-act="forget">✕ Forget wallet</span></div>'+
-      '<div class="hint">▲▼ select · OK open · balances are read live from public nodes (address only). Sending is next build.</div>';
+      '<span class="btn danger" data-wk data-act="forget">✕ Forget</span></div>'+
+      '<div class="hint">▲▼ select · OK open a coin · live balances + USD from public nodes (address only).</div>';
   },
   // ---- chain detail (receive) ----
   _rDetail:function(id){
@@ -719,8 +723,44 @@ V.wallet={
       '<div class="inp" style="word-break:break-all;font-size:11px;color:var(--accent2)">'+esc(addr)+'</div>'+
       '<span class="btn" data-wk data-act="cp">⧉ Copy</span>'+
       '<span class="btn" data-wk data-act="refresh">⟳ Balance</span></div>'+ altBtc+
-      '<div class="card"><h3>SEND</h3><div class="hint">Signing &amp; broadcasting '+c.sym+' is the next build — built carefully against test vectors so it never mis-sends. For now this is receive + balance.</div></div>'+
+      '<div class="card"><span class="btn sel" data-wk data-act="send:'+id+'">▸ Send '+c.sym+'</span></div>'+
       '<span class="btn" data-wk data-act="wback">◀ Back</span>';
+  },
+  // ---- send ----
+  _rSend:function(id){
+    var c=this._chain(id); if(!c)return this._rPort();
+    var sd=S.wsend||(S.wsend={}); var evm=(id==="eth"||id==="bnb");
+    var b=S.wbal&&S.wbal[id];
+    if(!evm&&id!=="sol"){
+      return head("SEND "+c.sym,c.ic,"SEND")+
+        '<div class="card"><div class="note">'+c.sym+' send is staged — BTC and XRP use heavier transaction codecs and will be added in the next pass, verified against test vectors first. ETH, BNB and SOL send now.</div></div>'+
+        '<span class="btn" data-wk data-act="back:'+id+'">◀ Back</span>';
+    }
+    var to=sd.to||"", amt=sd.amt||"";
+    var ready=to&&amt&&parseFloat(amt)>0;
+    return head("SEND "+c.sym,c.ic,"SEND "+c.sym)+
+      '<div class="card"><h3>TO</h3>'+
+      '<div class="inp" style="word-break:break-all;font-size:11px;color:'+(to?'#eafff6':'var(--muted)')+'">'+esc(to||"scan or paste a recipient address")+'</div>'+
+      '<span class="btn sel" data-wk data-act="sscan">📷 Scan recipient QR</span>'+
+      (to?'<span class="btn" data-wk data-act="sclear">✕ Clear</span>':'')+'</div>'+
+      '<div class="card"><h3>AMOUNT ('+c.sym+')</h3><div class="big" style="font-size:24px">'+(amt||"0")+'</div>'+
+      '<div class="hint">type with the keypad · <b style="color:var(--accent2)">✻</b> = decimal point · <b style="color:var(--accent2)">⌫</b> deletes</div>'+
+      '<span class="btn" data-wk data-act="sbksp">⌫</span><span class="btn" data-wk data-act="smax">MAX</span>'+
+      (b&&!b.err?'<div class="t2">balance: '+b.amt+' '+c.sym+'</div>':'')+'</div>'+
+      (ready?'<div class="card"><span class="btn sel" data-wk data-act="sreview:'+id+'">▸ Review &amp; send</span></div>':'')+
+      (S.wsendMsg?'<div class="note">'+esc(S.wsendMsg)+'</div>':'')+
+      '<span class="btn" data-wk data-act="back:'+id+'">◀ Cancel</span>';
+  },
+  _rConfirm:function(id){
+    var c=this._chain(id), sd=S.wsend||{};
+    return head("CONFIRM",c.ic,"SEND "+c.sym)+
+      '<div class="card"><div class="kv"><span>Send</span><span style="color:#eafff6">'+esc(sd.amt)+' '+c.sym+'</span></div>'+
+      '<div class="kv"><span>To</span><span style="font-size:10px;word-break:break-all">'+esc(sd.to)+'</span></div>'+
+      '<div class="kv"><span>Network</span><span>'+c.nm+'</span></div>'+
+      (S.wsendFee?'<div class="kv"><span>Est. fee</span><span>'+esc(S.wsendFee)+'</span></div>':'')+
+      '<div class="note">This broadcasts a real transaction and cannot be undone. Check the address and amount.</div>'+
+      (S.wsendBusy?'<div class="hint">broadcasting…</div>':'<span class="btn danger" data-wk data-act="sconfirm:'+id+'">✓ CONFIRM &amp; SEND</span>')+
+      '<span class="btn" data-wk data-act="send:'+id+'">◀ Back</span></div>';
   },
   // ---- lifecycle ----
   mounted:function(){ var self=this;
@@ -733,10 +773,106 @@ V.wallet={
     this._syncSoft(); this._mark();
     try{ FXNATIVE.netStatus(); }catch(e){}
   },
-  _syncSoft:function(){ var m=this._mode();
-    elSkL.textContent=(m==="port"||m==="restore"||m==="newseed"||m==="detail")?"SELECT":"OK";
-    elSkM.textContent="WALLET"; elSkR.textContent=(m==="welcome")?"BACK":"BACK"; },
-  _soft:function(side){ if(side==="right"){ this._back(); return; } this._activate(this._focused()); },
+  _syncSoft:function(){ var m=this._mode(), L="OK";
+    if(m==="port"||m==="restore"||m==="newseed"||m==="detail")L="SELECT";
+    else if(m==="send"){ var sd=S.wsend||{}; L=S.wconfirm?"SEND":(!sd.to?"SCAN":(sd.amt&&parseFloat(sd.amt)>0?"REVIEW":"OK")); }
+    else if(m==="sent")L="DONE";
+    elSkL.textContent=L; elSkM.textContent="WALLET"; elSkR.textContent="BACK"; },
+  _soft:function(side){ var m=this._mode();
+    if(side==="right"){ this._back(); return; }
+    if(m==="send"){ this._sendPrimary(); return; }
+    if(m==="sent"){ this._sentDone(); return; }
+    this._activate(this._focused()); },
+  _sendPrimary:function(){ var id=S.wview.slice(5), sd=S.wsend||{};
+    if(S.wconfirm){ this._doSend(id); return; }
+    if(!sd.to){ this._scanRecipient(id); return; }
+    if(sd.amt&&parseFloat(sd.amt)>0){ S.wconfirm=true; this._estFee(id); S._wfi=0; draw(); this._syncSoft(); return; }
+    S.wsendMsg="Enter an amount with the keypad ( ✻ = decimal point )."; draw(); },
+  _scanRecipient:function(id){ window.__fxSendScan={chain:id}; S.wview="send:"+id; open("scanner"); },
+  _sentDone:function(){ var did=S.wview.slice(5); S.wconfirm=false; S.wsend=null; S.wsentHash=null; S.wsendMsg=null; S.wview="detail:"+did; S._wfi=0; draw(); this._syncSoft(); this._refresh(); },
+  _amtAdd:function(ch){ var sd=S.wsend||(S.wsend={to:"",amt:""}); var a=sd.amt||"";
+    if(ch==="."){ if(a.indexOf(".")>=0)return; if(!a)a="0"; a+="."; }
+    else { if(a==="0")a=ch; else a+=ch; }
+    if(a.replace(".","").length>18)return; sd.amt=a; S.wsendMsg=null; draw(); this._mark(); },
+  _amtDel:function(){ var sd=S.wsend||{}; if(sd.amt){ sd.amt=sd.amt.slice(0,-1); S.wsendMsg=null; draw(); this._mark(); } },
+  _setMax:function(id){ var b=S.wbal&&S.wbal[id]; if(!b||b.err){ S.wsendMsg="No balance loaded — Refresh the coin first."; draw(); return; }
+    var bal=parseFloat(b.amt)||0, res=(id==="eth"?0.0004:id==="bnb"?0.0005:id==="sol"?0.002:0);
+    var mx=Math.max(0,bal-res); if(!S.wsend)S.wsend={to:"",amt:""};
+    S.wsend.amt=mx>0?String(+mx.toFixed(8)):"0";
+    S.wsendMsg=res?("MAX leaves ~"+res+" "+id.toUpperCase()+" for network gas."):null; draw(); this._mark(); },
+  _estFee:function(id){ var self=this; S.wsendFee=null;
+    if(id==="sol"){ S.wsendFee="~0.000005 SOL"; return; }
+    if(id!=="eth"&&id!=="bnb")return;
+    try{ var E=window.ethers, rpc=id==="eth"?"https://ethereum-rpc.publicnode.com":"https://bsc-rpc.publicnode.com";
+      new E.JsonRpcProvider(rpc).getFeeData().then(function(fd){ try{ var gp=fd.maxFeePerGas||fd.gasPrice;
+        if(gp){ S.wsendFee="~"+(+parseFloat(E.formatEther(gp*21000n)).toFixed(6))+" "+id.toUpperCase();
+          if(S.view==="wallet"&&S.wconfirm)draw(); } }catch(e){} }).catch(function(){});
+    }catch(e){} },
+  _sendErr:function(e){ var m=(e&&(e.shortMessage||e.message))||String(e);
+    if(/insufficient funds/i.test(m))return "Insufficient funds — remember network gas is charged on top of the amount.";
+    if(/invalid address|bad address|checksum|not a valid/i.test(m))return "That recipient address looks invalid.";
+    if(/locked/i.test(m))return "Wallet is locked — restore it again to send.";
+    return "Send failed: "+String(m).slice(0,120); },
+  _doSend:function(id){ var self=this, c=this._chain(id), sd=S.wsend||{};
+    if(S.wsendBusy)return;
+    if(!sd.to||!(parseFloat(sd.amt)>0)){ S.wsendMsg="Missing recipient or amount."; draw(); return; }
+    if(!S.online){ S.wsendMsg="Offline — press BACK, then Refresh to connect Wi-Fi before sending."; draw(); return; }
+    S.wsendBusy=true; S.wsendMsg=null; draw();
+    fxLoadLibs(function(err){
+      if(err){ S.wsendBusy=false; S.wsendMsg="crypto library failed to load"; draw(); return; }
+      try{
+        var mn=(S.wseed||[]).join(" "); if(!mn) throw new Error("wallet is locked");
+        var E=window.ethers;
+        if(id==="eth"||id==="bnb"){
+          var to=sd.to.trim(); if(!E.isAddress(to)) throw new Error("not a valid address");
+          var rpc=id==="eth"?"https://ethereum-rpc.publicnode.com":"https://bsc-rpc.publicnode.com";
+          var w=E.HDNodeWallet.fromPhrase(mn).connect(new E.JsonRpcProvider(rpc));
+          w.sendTransaction({to:to,value:E.parseEther(String(sd.amt))}).then(function(tx){
+            S.wsendBusy=false; S.wsentHash=tx.hash; S.wview="sent:"+id; S._wfi=0; draw(); self._syncSoft(); try{FXNATIVE.vibrate(60);}catch(e){}
+          }).catch(function(e){ S.wsendBusy=false; S.wsendMsg=self._sendErr(e); draw(); });
+          return;
+        }
+        if(id==="sol"){ self._doSolSend(mn,sd,function(sig,errm){
+            if(errm){ S.wsendBusy=false; S.wsendMsg=errm; draw(); return; }
+            S.wsendBusy=false; S.wsentHash=sig; S.wview="sent:sol"; S._wfi=0; draw(); self._syncSoft(); try{FXNATIVE.vibrate(60);}catch(e){}
+          }); return; }
+        S.wsendBusy=false; S.wsendMsg=c.sym+" send is not available yet."; draw();
+      }catch(e){ S.wsendBusy=false; S.wsendMsg=self._sendErr(e); draw(); }
+    }); },
+  _doSolSend:function(mn,sd,cb){ var self=this; try{
+    var E=window.ethers, H=0x80000000;
+    var seed=fxHexB(E.Mnemonic.fromPhrase(mn).computeSeed());
+    var n=fxSlipMaster(seed); [44,501,0,0].forEach(function(i){ n=fxSlipHard(n,(i+H)>>>0); });
+    var kp=nacl.sign.keyPair.fromSeed(n.key);
+    var toPk=fxB58dec(sd.to.trim()); if(!toPk||toPk.length!==32){ cb(null,"That is not a valid Solana address."); return; }
+    var lamports=Math.round(parseFloat(sd.amt)*1e9); if(!(lamports>0)){ cb(null,"Amount is too small."); return; }
+    fetch("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLatestBlockhash",params:[{commitment:"finalized"}]})})
+      .then(function(r){return r.json();}).then(function(j){
+        var bh=j.result&&j.result.value&&j.result.value.blockhash; if(!bh){ cb(null,"Could not fetch a recent blockhash."); return; }
+        var bhB=fxB58dec(bh); var sys=new Uint8Array(32);
+        var msg=[]; msg.push(1,0,1); msg.push(3);
+        fxPushAll(msg,kp.publicKey); fxPushAll(msg,toPk); fxPushAll(msg,sys);
+        fxPushAll(msg,bhB);
+        msg.push(1); msg.push(2); msg.push(2,0,1);
+        msg.push(12, 2,0,0,0); var lo=lamports; for(var b=0;b<8;b++){ msg.push(lo&0xff); lo=Math.floor(lo/256); }
+        var message=new Uint8Array(msg), sig=nacl.sign.detached(message,kp.secretKey);
+        var wire=new Uint8Array(1+64+message.length); wire[0]=1; wire.set(sig,1); wire.set(message,65);
+        fetch("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"sendTransaction",params:[fxBytesB64(wire),{encoding:"base64"}]})})
+          .then(function(r){return r.json();}).then(function(j2){
+            if(j2.error){ cb(null,"Solana rejected it: "+String(j2.error.message||"").slice(0,90)); return; }
+            cb(j2.result,null);
+          }).catch(function(){ cb(null,"Broadcast failed — check Wi-Fi."); });
+      }).catch(function(){ cb(null,"Could not reach the Solana network."); });
+  }catch(e){ cb(null,self._sendErr(e)); } },
+  _rSent:function(id){ var c=this._chain(id), h=S.wsentHash||"", amt=(S.wsend&&S.wsend.amt)||"";
+    return head("SENT ✓",c.ic,"BROADCAST")+
+      '<div class="card" style="text-align:center;padding:12px"><div class="big" style="font-size:20px;color:var(--accent)">✓ '+esc(amt)+' '+c.sym+' sent</div>'+
+      '<div class="hint" style="margin-top:4px">broadcast to the '+c.nm+' network</div></div>'+
+      '<div class="card"><h3>TX '+(id==="sol"?"SIGNATURE":"HASH")+'</h3>'+
+      '<div class="inp" style="word-break:break-all;font-size:10px;color:var(--accent2)">'+esc(h||"(pending)")+'</div>'+
+      '<span class="btn" data-wk data-act="sent_copy">⧉ Copy</span></div>'+
+      '<div class="card"><span class="btn sel" data-wk data-act="sent_done">✓ Done</span></div>';
+  },
   // nav
   _items:function(){ return [].slice.call(elC.querySelectorAll('[data-wk]')); },
   _focused:function(){ var it=this._items(); return it[this._fi()]||null; },
@@ -745,13 +881,30 @@ V.wallet={
     var f=it[i]; if(f&&f.scrollIntoView)f.scrollIntoView({block:"nearest"}); },
   _move:function(d){ var n=this._items().length; if(!n)return; S._wfi=((this._fi()+d)%n+n)%n; this._mark(); },
   _key:function(e){ var k=e.key, m=this._mode(), self=this;
+    if(m==="send"){ this._skey(k,e); return; }
     if(k==="Backspace"){ e.preventDefault(); this._back(); return; }
     if(m==="restore"){ this._rkey(k,e); return; }
-    // portfolio / detail / welcome / newseed: list nav
+    // portfolio / detail / welcome / newseed / sent: list nav
     if(k==="2"||k==="ArrowUp"){ e.preventDefault(); this._move(-1); return; }
     if(k==="8"||k==="ArrowDown"){ e.preventDefault(); this._move(1); return; }
     if(k==="4"||k==="ArrowLeft"){ e.preventDefault(); this._back(); return; }
     if(k==="5"||k==="Enter"||k==="6"||k==="ArrowRight"){ e.preventDefault(); this._activate(this._focused()); return; }
+  },
+  _skey:function(k,e){ e.preventDefault();
+    if(S.wconfirm){ // confirm screen: nav buttons only
+      if(k==="2"||k==="ArrowUp"){ this._move(-1); return; }
+      if(k==="8"||k==="ArrowDown"){ this._move(1); return; }
+      if(k==="Backspace"||k==="4"||k==="ArrowLeft"){ this._back(); return; }
+      if(k==="5"||k==="Enter"||k==="6"||k==="ArrowRight"){ this._activate(this._focused()); return; }
+      return; }
+    // amount-entry screen: digits type the amount, * = decimal, arrows move to the buttons
+    if(k>="0"&&k<="9"){ this._amtAdd(k); return; }
+    if(k==="*"){ this._amtAdd("."); return; }
+    if(k==="Backspace"){ this._amtDel(); return; }
+    if(k==="ArrowUp"){ this._move(-1); return; }
+    if(k==="ArrowDown"){ this._move(1); return; }
+    if(k==="ArrowLeft"){ this._back(); return; }
+    if(k==="Enter"||k==="ArrowRight"){ this._activate(this._focused()); return; }
   },
   _rkey:function(k,e){ var r=S.wr; e.preventDefault();
     if(k>="2"&&k<="9"){ r.digits+=k; r.ci=0; draw(); this._mark(); return; }
@@ -781,10 +934,27 @@ V.wallet={
     if(act.indexOf("open:")===0){ S.wview="detail:"+act.slice(5); S._wfi=0; draw(); this._syncSoft(); this._refresh(); return; }
     if(act==="cp"){ var id=S.wview.slice(7),c=null; for(var i=0;i<CHAINS.length;i++)if(CHAINS[i].id===id)c=CHAINS[i];
       try{navigator.clipboard&&navigator.clipboard.writeText(S.waddr[c.k]);}catch(e){} return; }
+    // ---- send actions ----
+    if(act.indexOf("send:")===0){ var sid=act.slice(5); S.wview="send:"+sid; S.wsend={to:"",amt:""}; S.wconfirm=false; S.wsendMsg=null; S.wsendFee=null; S._wfi=0; fxLoadLibs(function(){}); draw(); this._syncSoft(); return; }
+    if(act.indexOf("back:")===0){ this._back(); return; }
+    if(act==="sscan"){ this._scanRecipient(S.wview.slice(5)); return; }
+    if(act==="sclear"){ if(S.wsend)S.wsend.to=""; S.wsendMsg=null; draw(); this._mark(); return; }
+    if(act==="sbksp"){ this._amtDel(); return; }
+    if(act==="smax"){ this._setMax(S.wview.slice(5)); return; }
+    if(act.indexOf("sreview:")===0){ var rid=act.slice(8); var sd=S.wsend||{};
+      if(sd.to&&parseFloat(sd.amt)>0){ S.wconfirm=true; this._estFee(rid); S._wfi=0; draw(); this._syncSoft(); }
+      else { S.wsendMsg="Add a recipient and an amount first."; draw(); } return; }
+    if(act.indexOf("sconfirm:")===0){ this._doSend(act.slice(9)); return; }
+    if(act==="sent_copy"){ try{navigator.clipboard&&navigator.clipboard.writeText(S.wsentHash||"");}catch(e){} return; }
+    if(act==="sent_done"){ this._sentDone(); return; }
   },
   _back:function(){ var m=this._mode();
+    if(m==="sent"){ this._sentDone(); return; }
+    if(m==="send"){ var id=S.wview.slice(5);
+      if(S.wconfirm){ S.wconfirm=false; S._wfi=0; draw(); this._syncSoft(); return; }
+      S.wview="detail:"+id; S.wsend=null; S.wsendMsg=null; S.wsendFee=null; S._wfi=0; draw(); this._syncSoft(); return; }
     if(m==="detail"){ S.wview=""; S._wfi=0; draw(); this._syncSoft(); return; }
-    if(m==="restore"||m==="newseed"){ if(!S.waddr){ S.wview=""; } else { S.wview=""; } S._wfi=0; draw(); this._syncSoft(); return; }
+    if(m==="restore"||m==="newseed"){ S.wview=""; S._wfi=0; draw(); this._syncSoft(); return; }
     home();
   },
   _gen:function(n){ var ent=new Uint8Array(n); crypto.getRandomValues(ent);
@@ -807,7 +977,15 @@ V.wallet={
     if(!S.online){ return; }
     if(!S.wbal)S.wbal={};
     CHAINS.forEach(function(c){ self._bal(c); });
+    // live USD prices (CoinGecko) for the portfolio total
+    var ids=CHAINS.map(function(c){return c.cg;}).join(",");
+    fetch("https://api.coingecko.com/api/v3/simple/price?ids="+ids+"&vs_currencies=usd")
+      .then(function(r){return r.json();}).then(function(j){ S.wusd={}; CHAINS.forEach(function(c){ if(j[c.cg])S.wusd[c.id]=j[c.cg].usd; });
+        if(S.view==="wallet")draw(); }).catch(function(){});
   },
+  _usdOf:function(cid){ var b=S.wbal&&S.wbal[cid], p=S.wusd&&S.wusd[cid];
+    if(!b||b.err||p==null)return null; var v=parseFloat(b.amt)*p; return isFinite(v)?v:null; },
+  _usdTotal:function(){ var t=0,any=false; var self=this; CHAINS.forEach(function(c){ var v=self._usdOf(c.id); if(v!=null){t+=v;any=true;} }); return any?t:null; },
   _bal:function(c){ var self=this, a=S.waddr[c.k]; if(!a)return;
     if(!S.wbal)S.wbal={}; if(!S.wbal[c.id])S.wbal[c.id]={amt:"…",err:false};
     function set(amt,err){ S.wbal[c.id]={amt:amt,err:!!err}; if(S.view==="wallet")draw(); }
@@ -1026,6 +1204,14 @@ V.scanner={
     else if(act.indexOf("qra:")===0){ var k=act.slice(4); S.qrmakeText=(S.waddr&&S.waddr[k])||""; if(!window.qrcode){ fxLoadLibs(function(){ if(S.view==="scanner")draw(); }); } else draw(); }
   },
   _startCam:function(){
+    var self=this;
+    // lazy-load the QR decoder only when the camera is actually used (keeps boot fast)
+    if(!("BarcodeDetector" in window) && !window.jsQR){
+      var o=document.getElementById("scanout"); if(o)o.textContent="loading decoder…";
+      var s=document.createElement("script"); s.src="jsqr.js"; s.onload=function(){ self._startCam(); };
+      s.onerror=function(){ var e=document.getElementById("scanout"); if(e)e.textContent="decoder failed to load"; };
+      document.head.appendChild(s); return;
+    }
     window.__fxStopMedia();
     var cv=document.getElementById("scancv"); if(!cv)return; var cx=cv.getContext("2d");
     var vid=document.createElement("video"); vid.setAttribute("playsinline",""); vid.muted=true;
@@ -1059,6 +1245,11 @@ V.scanner={
         try{ fxLoadLibs(function(){ if(V.wallet._checksum)V.wallet._checksum(); if(S.wr&&S.wr.valid){ V.wallet._dorestore(); } else { draw(); } }); }catch(e){}
         return; }
       var o2=document.getElementById("scanout"); if(o2)o2.textContent="not a 12/24-word seed ("+words.length+" words found)"; return; }
+    if(window.__fxSendScan){ // a recipient address QR for a wallet send
+      var sc=window.__fxSendScan; window.__fxSendScan=false; window.__fxStopMedia();
+      var raw=String(v).trim(), mm=raw.match(/^(?:[a-z]+):([^?@\/]+)/i);
+      var addr=(mm?mm[1]:raw.split(/[?@]/)[0]).trim();
+      if(!S.wsend)S.wsend={to:"",amt:""}; S.wsend.to=addr; S.wview="send:"+sc.chain; open("wallet"); return; }
     var o=document.getElementById("scanout"); if(o)o.textContent="▸ "+v; },
   _startAudio:function(){
     window.__fxStopMedia();
@@ -1108,7 +1299,7 @@ V.hardware={
       '<div class="card"><h3>SENSORS (ONBOARD)</h3>'+
       '<div class="kv"><span>Barometer / SAR</span><span style="color:var(--accent)">yes</span></div>'+
       '<div class="kv"><span>Accel / gyro / mag</span><span style="color:var(--dim)">none</span></div>'+
-      '<div class="hint">Verified against the phone: only 2 hardware sensors exist, so a compass/level/motion meter are physically impossible here — FLIPPER X won’t fake them.</div></div>';
+      '<div class="hint">Verified against the phone: only 2 hardware sensors exist, so a compass/level/motion meter are physically impossible here — miniMEG won’t fake them.</div></div>';
   },
   mounted:function(){ try{ FXNATIVE.sysRecon(); }catch(e){} },
   _torchOn:false,
@@ -1135,6 +1326,65 @@ window.FXTORCH=function(on,err){ if(err){ var e=document.getElementById("hwout")
 window.FXNET=function(online,how){ S.online=!!online; S.onlineHow=how||(online?"online":"offline");
   if(S.view==="wallet"||S.view==="shield"||S.view==="network")draw(); };
 
+/* ---------- Vault: AES-256-GCM encrypted secrets, unlocked by a numeric code ---------- */
+function fxB64(u8){ var s=""; for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]); return btoa(s); }
+function fxUnB64(b){ return Uint8Array.from(atob(b),function(c){return c.charCodeAt(0);}); }
+function fxVKey(pass,salt){ var enc=new TextEncoder();
+  return crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]); }); }
+function fxVEnc(pass,obj){ var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  return fxVKey(pass,salt).then(function(k){ return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify(obj))); })
+    .then(function(ct){ return {salt:fxB64(salt),iv:fxB64(iv),ct:fxB64(new Uint8Array(ct)),v:1}; }); }
+function fxVDec(pass,blob){ var salt=fxUnB64(blob.salt),iv=fxUnB64(blob.iv),ct=fxUnB64(blob.ct);
+  return fxVKey(pass,salt).then(function(k){ return crypto.subtle.decrypt({name:"AES-GCM",iv:iv},k,ct); })
+    .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); }); }
+V.vault={
+  render:function(){
+    if(!("subtle" in (crypto||{}))) return head("VAULT","▦","ENCRYPTED")+'<div class="card"><div class="note">Secure crypto isn’t available in this context.</div></div>';
+    var blob=S.vaultBlob||(S.vaultBlob=LS.get("vaultBlob",null));
+    if(!blob) return head("VAULT","▦","ENCRYPTED")+
+      '<div class="card"><div class="hint">An on-device encrypted vault (AES-256-GCM) for passwords, keys and seed phrases. Pick a numeric vault code — it is never stored; only you can open it.</div>'+
+      '<input class="inp" id="vnew" inputmode="numeric" maxlength="12" placeholder="new vault code (4-12 digits)">'+
+      '<span class="btn sel" data-act="vcreate">⬡ Create vault</span></div>'+
+      '<div class="note">Different from your unlock code = defence in depth. Forget it and the contents are unrecoverable by design.</div>';
+    if(!S.vOpen) return head("VAULT","▦","LOCKED")+
+      '<div class="card"><div class="big" style="color:var(--accent)">⬢ LOCKED</div>'+
+      '<input class="inp" id="vpass" inputmode="numeric" maxlength="12" placeholder="vault code">'+
+      '<span class="btn sel" data-act="vunlock">▸ Unlock</span>'+
+      '<div id="verr" class="note" style="'+(S.vErr?'':'display:none')+'">'+esc(S.vErr||"")+'</div></div>';
+    var items=(S.vItems||[]).map(function(it,i){
+      var shown=(S.vShow===i);
+      return '<div class="card" style="padding:9px"><div class="kv"><span style="color:var(--accent2)">'+esc(it.t)+'</span>'+
+        '<span class="btn danger" data-act="vdel:'+i+'" style="padding:2px 7px;margin:0">✕</span></div>'+
+        '<div class="inp" style="word-break:break-all;font-size:11px;color:'+(shown?'#eafff6':'var(--dim)')+'">'+(shown?esc(it.s):'•••••••• hidden')+'</div>'+
+        '<span class="btn" data-act="vshow:'+i+'">'+(shown?'▾ Hide':'▸ Reveal')+'</span>'+
+        '<span class="btn" data-act="vcopy:'+i+'">⧉ Copy</span></div>';
+    }).join("")||'<div class="hint">empty — add a secret below.</div>';
+    return head("VAULT","▦","UNLOCKED ("+(S.vItems?S.vItems.length:0)+")")+ items+
+      '<div class="card"><h3>ADD SECRET</h3><input class="inp" id="vt" placeholder="label (e.g. email pw)" autocomplete="off">'+
+      '<input class="inp" id="vs" placeholder="secret value" autocomplete="off">'+
+      '<span class="btn sel" data-act="vadd">+ Encrypt &amp; store</span>'+
+      (S.wseed?'<span class="btn" data-act="vseed">⟱ Stash wallet seed</span>':'')+'</div>'+
+      '<div class="card"><span class="btn" data-act="vlock">⬢ Lock vault</span></div>'+
+      '<div class="note">Everything here is AES-256-GCM encrypted at rest; decrypted only in memory while unlocked, and wiped when you lock or the phone locks.</div>';
+  },
+  _save:function(cb){ fxVEnc(S.vPass, S.vItems||[]).then(function(b){ S.vaultBlob=b; LS.set("vaultBlob",b); if(cb)cb(); if(S.view==="vault")draw(); }); },
+  click:function(t){ var a=t.closest("[data-act]"); if(!a)return; var act=a.dataset.act; var self=this;
+    if(act==="vcreate"){ var p=(document.getElementById("vnew")||{}).value||""; if(!/^\d{4,12}$/.test(p)){ alert("Use 4-12 digits."); return; }
+      S.vPass=p; S.vItems=[]; S.vOpen=true; this._save(function(){ draw(); }); return; }
+    if(act==="vunlock"){ var pw=(document.getElementById("vpass")||{}).value||""; S.vErr=null;
+      fxVDec(pw, S.vaultBlob).then(function(items){ S.vPass=pw; S.vItems=items||[]; S.vOpen=true; S.vErr=null; draw(); })
+        .catch(function(){ S.vErr="wrong code"; draw(); }); return; }
+    if(act==="vadd"){ var ti=document.getElementById("vt"),si=document.getElementById("vs");
+      if(!ti.value.trim()||!si.value)return; if(!S.vItems)S.vItems=[]; S.vItems.push({t:ti.value.trim(),s:si.value}); this._save(); return; }
+    if(act==="vseed"){ if(S.wseed){ if(!S.vItems)S.vItems=[]; S.vItems.push({t:"wallet seed ("+S.wseed.length+"w)",s:S.wseed.join(" ")}); this._save(); } return; }
+    if(act.indexOf("vshow:")===0){ var i=+act.slice(6); S.vShow=(S.vShow===i)?null:i; draw(); return; }
+    if(act.indexOf("vcopy:")===0){ try{navigator.clipboard&&navigator.clipboard.writeText(S.vItems[+act.slice(6)].s);}catch(e){} return; }
+    if(act.indexOf("vdel:")===0){ if(confirm&&!confirm("Delete this secret?"))return; S.vItems.splice(+act.slice(5),1); this._save(); return; }
+    if(act==="vlock"){ S.vOpen=false; S.vPass=null; S.vItems=null; S.vShow=null; draw(); return; }
+  }
+};
+
 /* ---------- Authenticator: offline TOTP 2FA (add by scanning the site's QR) ---------- */
 V.auth={
   render:function(){
@@ -1146,7 +1396,7 @@ V.auth={
         (a.issuer&&a.name?'<div class="t2">'+esc(a.name)+'</div>':'')+
         '<div class="big totpcode" data-i="'+i+'" style="font-size:30px;letter-spacing:3px;color:#eafff6">••• •••</div>'+
         '<div style="height:3px;background:#0a2a20;border-radius:2px;overflow:hidden"><div class="totpbar" data-i="'+i+'" style="height:3px;background:var(--accent);width:100%"></div></div></div>';
-    }).join("") : '<div class="card"><div class="hint">No accounts yet. When a site offers "authenticator app" 2FA it shows a QR — scan it here and FLIPPER X becomes your 2FA token, fully offline.</div></div>';
+    }).join("") : '<div class="card"><div class="hint">No accounts yet. When a site offers "authenticator app" 2FA it shows a QR — scan it here and miniMEG becomes your 2FA token, fully offline.</div></div>';
     return head("AUTHENTICATOR","⧗","2FA · TOTP")+ list+
       '<div class="card"><span class="btn sel" data-act="addqr">📷 Scan 2FA QR</span>'+
       '<span class="btn" data-act="addman">⌨ Enter secret</span></div>'+
@@ -1249,7 +1499,7 @@ V.sensors={
       '<div class="kv"><span>Magnetometer</span><span style="color:var(--dim)">none</span></div>'+
       '<div class="kv"><span>Gyroscope</span><span style="color:var(--dim)">none</span></div>'+
       '<div class="kv"><span>Light / Proximity</span><span style="color:var(--dim)">none</span></div></div>'+
-      '<div class="note">Checked against the phone itself: it reports only 2 hardware sensors. With no accelerometer, magnetometer or gyroscope, a compass, metal detector, level or motion meter are physically impossible on this device — so FLIPPER X won’t fake them. A barometer (altitude) readout can be wired through the native layer if you want it.</div>';
+      '<div class="note">Checked against the phone itself: it reports only 2 hardware sensors. With no accelerometer, magnetometer or gyroscope, a compass, metal detector, level or motion meter are physically impossible on this device — so miniMEG won’t fake them. A barometer (altitude) readout can be wired through the native layer if you want it.</div>';
   }
 };
 
@@ -1403,7 +1653,7 @@ V.plugins={
     return head("PLUGINS","⬚","MODULES")+
       '<div class="card"><h3>INSTALLED MODULES</h3>'+rows+'</div>'+
       '<div class="hint">Drop a plugin folder with a <b style="color:var(--accent2)">manifest.json</b> into '+
-      '/sdcard/FlipperX/plugins to extend FLIPPER X. OTG plugins activate when their dongle is attached.</div>';
+      '/sdcard/FlipperX/plugins to extend miniMEG. OTG plugins activate when their dongle is attached.</div>';
   },
   click:function(t){var r=t.closest("[data-i]");if(!r)return;var p=S.plugins[+r.dataset.i];
     if(p.core||p.on){p.on=!p.on;} else {alert("Attach the "+p.name+" USB-OTG adapter to enable.");}
@@ -1419,7 +1669,7 @@ V.settings={
       '<span class="btn sel" data-act="setpin">Set code</span></div>'+
       '<div class="card"><h3>PLUGINS</h3><span class="btn" data-act="plugins">Open module manager</span></div>'+
       '<div class="card"><h3>ABOUT</h3>'+
-      '<div class="kv"><span>FLIPPER X</span><span>v1.0 · '+BUILD+'</span></div>'+
+      '<div class="kv"><span>miniMEG</span><span>v1.0 · '+BUILD+'</span></div>'+
       '<div class="kv"><span>For</span><span>Summit Flip SL006D</span></div>'+
       '<div class="hint">No Google. No Microsoft. No tracking. Offline-first research OS.</div></div>'+
       '<div class="card"><h3>DANGER</h3>'+
@@ -1430,7 +1680,7 @@ V.settings={
     if(t.closest('[data-act="setpin"]')){var n=document.getElementById("newpin").value.trim();
       if(/^\d{4,8}$/.test(n)){S.pin=n;persist();alert("Access code updated.");draw();}else{alert("Use 4–8 digits.");}return;}
     if(t.closest('[data-act="plugins"]')){open("plugins");return;}
-    if(t.closest('[data-act="wipe"]')){if(confirm("Wipe all FLIPPER X data on this device?")){
+    if(t.closest('[data-act="wipe"]')){if(confirm("Wipe all miniMEG data on this device?")){
       ["records","vault","messages","playlist"].forEach(function(k){LS.del(k);});
       S.records=[];S.vault=[];S.messages=[];S.playlist=[];persist();alert("Wiped.");open("settings");}return;}
   },
@@ -1441,8 +1691,8 @@ V.settings={
 function head(t,ic,tag){return '<div class="vhead"><span class="ico">'+ic+'</span><div>'+
   '<div class="tag">'+tag+'</div><h1>'+t+'</h1></div></div>';}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-var BUILD="2026.12.04·b23", BOOTED=Date.now();
-S.pylog=[{t:"FLIPPER X python console — fx.* API ready",c:"sys"}];
+var BUILD="2026.12.04·b24", BOOTED=Date.now();
+S.pylog=[{t:"miniMEG python console — fx.* API ready",c:"sys"}];
 
 function pyEval(src){
   src=src.trim(); if(!src)return{t:"",c:"out"};
@@ -1471,7 +1721,7 @@ function draw(){
   // softkeys: left = context action, right = back/lock
   var gen=isGeneric(v);
   elSkL.textContent=(S.view==="home")?"SETTINGS":(v===V.music?"PLAY":(v.noKeyRoute?"":"SELECT"));
-  elSkM.textContent=(S.view==="home")?"FLIPPER X":S.view.toUpperCase();
+  elSkM.textContent=(S.view==="home")?"miniMEG":S.view.toUpperCase();
   elSkR.textContent=(S.view==="home")?"LOCK":"BACK";
   paintRadios();
   if(v.mounted&&S.view!=="home")v.mounted();
@@ -1557,6 +1807,16 @@ window.FXSOFT=function(side){
   navActivate();
 };
 
+/* PANIC — hold the RIGHT dash ~1s: instantly lock and wipe every seed/key/vault secret from RAM. */
+window.FXPANIC=function(){ try{ FXNATIVE.vibrate(140); }catch(e){} try{ showIdle(); }catch(e){} };
+
+/* Surface an unmapped hardware key briefly, so the two dash keys are discoverable on any handset.
+   If a dash key ever shows "KEY <n>" instead of acting, that n is the code to add to onKeyDown. */
+window.FXKEY=function(code){ try{ if(!elSkM)return;
+  elSkM.textContent="KEY "+code; clearTimeout(window.__fxKeyT);
+  window.__fxKeyT=setTimeout(function(){ try{ elSkM.textContent=(S.view==="home")?"miniMEG":String(S.view||"").toUpperCase(); }catch(e){} },2000);
+}catch(e){} };
+
 /* screen off -> stop all animation; screen on / lid reopen -> show the shark cover screen */
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){ try{window.__fxStopMedia&&window.__fxStopMedia();}catch(e){} fxSync(); return; }
@@ -1598,6 +1858,8 @@ function updateIdle(){ var d=new Date();
 }
 function showIdle(){ try{window.__fxStopMedia&&window.__fxStopMedia();}catch(e){} S.locked=true; S.pinBuf="";
   S.wseed=null; S.waddr=null; S.wqr=null; S.wview=""; S.wbal=null; S.wr=null; S._wfi=0; window.__fxSeedScan=false;
+  S.wsend=null; S.wconfirm=false; S.wsentHash=null; S.wsendMsg=null; S.wsendFee=null; S.wsendBusy=false; window.__fxSendScan=false; // wipe pending send on lock
+  S.vOpen=false; S.vPass=null; S.vItems=null; S.vShow=null; window.__fxAuthScan=false;   // wipe vault from RAM on lock
   updateIdle(); elLock.classList.add("hidden"); elIdle.classList.remove("hidden"); chrome(false); fxWake(); }
 window.FXIDLE=function(){ try{ if(elBoot.classList.contains("hidden")) showIdle(); }catch(e){} };
 elLock.addEventListener("click",function(){document.getElementById("device").focus();});
@@ -1612,7 +1874,7 @@ var bootLines=[
  "[ ok ] sensors .................. OFF",
  "[ ok ] telemetry ................ BLOCKED",
  "[ ok ] plugins .................. loaded",
- "[ ok ] FLIPPER X ready"
+ "[ ok ] miniMEG ready"
 ];
 var bl=document.getElementById("bootlog"),bi=0;
 (function bootStep(){
@@ -1628,67 +1890,24 @@ window.FLIPPERX={
 };
 })();
 
-/* ---------- 4D ambient field: perspective starfield + rotating tesseract ---------- */
+/* ---------- static ambient backdrop — drawn ONCE, zero ongoing CPU (MT6739 perf) ---------- */
 (function(){
-  var cv=document.getElementById("qfx"), ctx=cv.getContext("2d"), dev=document.getElementById("device");
-  var W=0,H=0,CX=0,CY=0,DPR=1;
-  function size(){ var r=dev.getBoundingClientRect(); W=r.width;H=r.height;CX=W/2;CY=H/2;
-    cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(DPR,0,0,DPR,0,0); }
-
-  // 3D starfield flying toward the camera (lightweight for the MT6739)
-  var STARS=[], NS=14;
-  function reseed(s){ s.x=(Math.random()*2-1)*CX*0.9; s.y=(Math.random()*2-1)*CY*0.9;
-    s.z=Math.random()*1.3+0.25; s.ph=Math.random()*6.28; }
-  function seed(){ STARS=[]; for(var i=0;i<NS;i++){ var s={}; reseed(s); STARS.push(s); } }
-  window.addEventListener("resize",function(){size();seed();}); size(); seed();
-
-  // tesseract: 16 vertices in 4D, 32 edges
-  var V4=[], EDG=[], i,b;
-  for(i=0;i<16;i++){ V4.push([ (i&1?1:-1),(i&2?1:-1),(i&4?1:-1),(i&8?1:-1) ]); }
-  for(i=0;i<16;i++){ for(b=0;b<4;b++){ var j=i^(1<<b); if(j>i) EDG.push([i,j]); } }
-  function rot(p,a){ // rotate the 4D point through XW, YZ and XY planes
-    var x=p[0],y=p[1],z=p[2],w=p[3];
-    var c=Math.cos(a),s=Math.sin(a);            var x1=x*c-w*s, w1=x*s+w*c;      // XW
-    var c2=Math.cos(a*0.76),s2=Math.sin(a*0.76);var y1=y*c2-z*s2, z1=y*s2+z*c2;  // YZ
-    var c3=Math.cos(a*0.5),s3=Math.sin(a*0.5);  var x2=x1*c3-y1*s3, y2=x1*s3+y1*c3; // XY
-    return [x2,y2,z1,w1];
-  }
-  function project4(p,scale){
-    var w=1/(2.7-p[3]); var x=p[0]*w, y=p[1]*w, z=p[2]*w;   // 4D -> 3D
-    var k=1/(2.5-z);                                         // 3D -> 2D
-    return [CX+x*k*scale, CY+y*k*scale, (p[3]+2)/4];
-  }
-
-  var ang=0,last=0,FRAME=80,scan=0,fxRunning=false,fxId=null;
-  function loop(t){
-    if(!fxRunning){ fxId=null; return; }                   // truly stopped -> zero CPU
-    fxId=requestAnimationFrame(loop);
-    if(t-last<FRAME) return;
-    if(document.hidden){ return; }                         // screen off -> no draw
-    last=t;
-    ctx.fillStyle="rgba(6,13,11,0.30)"; ctx.fillRect(0,0,W,H); // depth trails
-
-    // --- light starfield: cheap squares, no O(n^2) links ---
-    for(i=0;i<STARS.length;i++){ var st=STARS[i]; st.z-=0.006;
-      if(st.z<0.14){ reseed(st); st.z=1.55; }
-      var sx=CX+st.x/st.z, sy=CY+st.y/st.z, r=Math.min(2.4,0.7/st.z), a=Math.max(0,Math.min(1,1.5-st.z));
-      ctx.fillStyle="rgba(120,255,214,"+(a*0.5)+")"; ctx.fillRect(sx-r*0.5,sy-r*0.5,r,r); }
-
-    // --- rotating tesseract (4D) — the signature motion ---
-    ang+=0.006;
-    var scale=Math.min(W,H)*0.16, pts=[];
-    for(i=0;i<16;i++){ pts.push(project4(rot(V4[i],ang),scale)); }
-    for(var e=0;e<EDG.length;e++){ var p=pts[EDG[e][0]], q=pts[EDG[e][1]], depth=(p[2]+q[2])/2;
-      ctx.strokeStyle="rgba(93,202,165,"+(0.08+depth*0.26)+")"; ctx.lineWidth=0.5+depth*0.9;
-      ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
-
-    // --- single flat scanline ---
-    scan+=1.1; if(scan>H+30) scan=-18;
-    ctx.fillStyle="rgba(43,212,138,0.06)"; ctx.fillRect(0,scan-12,W,24);
-  }
-  window.__fxStart=function(){ if(!fxRunning){ fxRunning=true; last=0; if(!fxId)fxId=requestAnimationFrame(loop); } };
-  window.__fxStop=function(){ fxRunning=false; if(fxId){ cancelAnimationFrame(fxId); fxId=null; } };
-  window.__fxStart();
+  var cv=document.getElementById("qfx"); if(!cv)return; var ctx=cv.getContext("2d"), dev=document.getElementById("device");
+  var drawn=false;
+  function paint(){ try{
+    var r=dev.getBoundingClientRect(), W=r.width, H=r.height; if(!W||!H)return;
+    cv.width=W; cv.height=H; cv.style.width=W+"px"; cv.style.height=H+"px";
+    ctx.clearRect(0,0,W,H);
+    // cheap static starfield (no motion)
+    for(var i=0;i<26;i++){ var x=Math.random()*W, y=Math.random()*H, a=0.08+Math.random()*0.22;
+      ctx.fillStyle="rgba(120,255,214,"+a+")"; ctx.fillRect(x,y,1.4,1.4); }
+    drawn=true;
+  }catch(e){} }
+  // __fxStart/__fxStop kept as no-ops so the rest of the app's calls are harmless.
+  window.__fxStart=function(){ if(!drawn)paint(); };
+  window.__fxStop=function(){};
+  window.addEventListener("resize",function(){ drawn=false; paint(); });
+  paint();
 })();
 </script>
 </body>

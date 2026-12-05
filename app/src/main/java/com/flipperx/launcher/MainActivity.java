@@ -92,6 +92,11 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // OPSEC: mark the window secure — blocks screenshots / screen recording and keeps wallet
+        // seeds & addresses out of the recent-apps thumbnail and off any screen-mirroring output.
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE);
+
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -896,19 +901,43 @@ public class MainActivity extends Activity {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         switch (keyCode) {
-            // right soft key / back / clear -> context back
+            // RIGHT dash / back / clear -> context back.  HOLD it ~1s = PANIC: lock + wipe keys from RAM.
             case KeyEvent.KEYCODE_BACK:
             case KeyEvent.KEYCODE_SOFT_RIGHT:
-                web.evaluateJavascript("window.FXSOFT&&FXSOFT('right');", null);
+            case KeyEvent.KEYCODE_F2:
+                if (event.getRepeatCount() == 0) {
+                    web.evaluateJavascript("window.FXSOFT&&FXSOFT('right');", null);
+                } else if (event.getRepeatCount() == 5) {
+                    web.evaluateJavascript("window.FXPANIC&&FXPANIC();", null);
+                }
                 return true;
-            // left soft key / menu -> context select / options
+            // LEFT dash / menu -> context action / select.
             case KeyEvent.KEYCODE_SOFT_LEFT:
             case KeyEvent.KEYCODE_MENU:
-                web.evaluateJavascript("window.FXSOFT&&FXSOFT('left');", null);
+            case KeyEvent.KEYCODE_F1:
+                if (event.getRepeatCount() == 0)
+                    web.evaluateJavascript("window.FXSOFT&&FXSOFT('left');", null);
                 return true;
             default:
+                // Surface any unmapped key once, so the two dash keys are discoverable even if this
+                // handset sends non-standard codes for them (shown on-screen as "KEY <code>").
+                if (event.getRepeatCount() == 0 && !isNavKey(keyCode) && web != null) {
+                    web.evaluateJavascript("window.FXKEY&&FXKEY(" + keyCode + ");", null);
+                }
                 return super.onKeyDown(keyCode, event);
         }
+    }
+
+    /** Keys that already drive navigation / dialing — never surface these as "unknown". */
+    private static boolean isNavKey(int k) {
+        return (k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9)
+                || k == KeyEvent.KEYCODE_STAR || k == KeyEvent.KEYCODE_POUND
+                || k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN
+                || k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT
+                || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER
+                || k == KeyEvent.KEYCODE_CALL || k == KeyEvent.KEYCODE_ENDCALL
+                || k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN
+                || k == KeyEvent.KEYCODE_HOME || k == KeyEvent.KEYCODE_POWER;
     }
 
     @Override
